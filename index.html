@@ -116,6 +116,11 @@
   .dayhead .dhead{border:0;background:none;font:inherit;font-size:11.8px;font-weight:700;color:var(--ink3);
     padding:2px 4px;border-radius:6px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
   .dayhead .dhead:hover{background:#E8F1FF}
+  /* Day 헤더 오른쪽의 일정 추가 버튼 (아래로 내려가지 않고 바로 추가) */
+  .dayhead .addtop{margin-left:auto;flex:0 0 auto;border:1px solid #CFE0FB;background:#EAF2FF;color:var(--accent);
+    font:inherit;font-size:11.8px;font-weight:800;padding:5px 9px;border-radius:8px;cursor:pointer;line-height:1.4;white-space:nowrap}
+  .dayhead .addtop:hover{background:#DCEBFF}
+  .dayhead .addtop:active{transform:translateY(1px)}
   /* ---------- timeline ---------- */
   .tl{position:relative}
   .row{display:grid;grid-template-columns:47px 13px 1fr;gap:0 8px;position:relative;--catc:#8B9AB0}
@@ -188,6 +193,10 @@
   .filechip .fz{color:var(--ink3);font-weight:700;font-size:10.5px}
   .filethumb .fx,.filechip .fx{border:0;background:rgba(18,32,58,.72);color:#fff;border-radius:50%;font:inherit;font-size:11px;line-height:1;width:20px;height:20px;display:grid;place-items:center;cursor:pointer;padding:0}
   .fsize{font-size:11px;color:var(--ink3);font-weight:700;margin:7px 0 0}
+  /* 종료 30일 후 첨부 파일 자동 정리 안내 */
+  .fileexp{display:block;flex:1 0 100%;margin:6px 0 0;font-size:11px;font-weight:700;color:var(--ink3);line-height:1.45}
+  p.fileexp{margin:9px 0 0}
+  .fileexp.warn{color:#9A5308}
   /* ---------- 티켓 전체화면(순백 배경: QR·바코드 스캔용) ---------- */
   .lightbox{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;background:#ffffff;padding:16px}
   .lightbox.on{display:flex}
@@ -1217,6 +1226,65 @@ function ddayLabel(trip){
 }
 function todayStr(){ return ymd(new Date()); }
 
+/* ================= 종료 30일 지난 여행의 티켓 파일 자동 정리 =================
+   여행이 끝나고 30일이 지나면 일정에 첨부해 둔 티켓 이미지·PDF(item.files)만 비워
+   용량을 확보해요. 일정 글·금액·메모·티켓 링크(link)·환전 내역은 그대로 남습니다. */
+var FILE_KEEP_DAYS = 30;
+function ymdGapDays(a, b){
+  function u(s){ var p = String(s || '').split('-'); return Date.UTC(+p[0] || 0, (+p[1] || 1) - 1, +p[2] || 1); }
+  return Math.round((u(a) - u(b)) / 86400000);
+}
+function tripEndYmd(trip){
+  if (!trip) return '';
+  var e = String(trip.end || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(e) && !isNaN(parseYmd(e).getTime())) return e;
+  /* 날짜 칸이 비어 있으면 일정 마지막 날짜를 여행 종료일로 봐요 */
+  var keys = Object.keys(trip.itinerary || {}).filter(function(k){ return /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort();
+  if (keys.length) return keys[keys.length - 1];
+  var ds = tripDates(trip);
+  return ds.length ? ds[ds.length - 1] : '';
+}
+function fileKeepInfo(trip){
+  var end = tripEndYmd(trip);
+  if (!end) return null;
+  var since = ymdGapDays(todayStr(), end);      /* 종료일로부터 지난 날 수 */
+  return { end: end, daysSince: since, daysLeft: FILE_KEEP_DAYS - since,
+           ended: since > 0, expired: since > FILE_KEEP_DAYS };
+}
+/* 끝난 지 30일이 지난 여행의 item.files만 비우고, 비운 파일 수를 돌려줘요 */
+function cleanupExpiredTripFiles(){
+  var n = 0;
+  if (!db || !Array.isArray(db.trips)) return 0;
+  db.trips.forEach(function(t){
+    var info = fileKeepInfo(t);
+    if (!info || !info.expired) return;
+    Object.keys(t.itinerary || {}).forEach(function(date){
+      var arr = t.itinerary[date];
+      if (!Array.isArray(arr)) return;
+      arr.forEach(function(it){
+        if (it && Array.isArray(it.files) && it.files.length){ n += it.files.length; it.files = []; }
+      });
+    });
+  });
+  return n;
+}
+function fileCleanMsg(n){ return '종료 후 30일 지난 여행의 티켓 파일 ' + n + '건을 정리해 용량을 확보했어요'; }
+/* 여행이 끝났고 아직 30일이 안 지난 일정 카드에 붙는 한 줄 안내 */
+function fileKeepNotice(trip, it){
+  if (!it || !Array.isArray(it.files) || !it.files.length) return '';
+  var info = fileKeepInfo(trip);
+  if (!info || !info.ended || info.expired) return '';
+  return '🗓️ 여행 종료 30일 후 파일 자동 정리 (' + (info.daysLeft <= 0 ? '오늘' : info.daysLeft + '일 남음') + ')';
+}
+/* 일정 모달 첨부 영역의 안내 (30일 지난 여행이면 새 첨부가 정리된다는 것도 알려 줘요) */
+function itemFileNoteHtml(trip, it){
+  var info = fileKeepInfo(trip);
+  if (!info) return '';
+  if (info.expired) return '<p class="fileexp warn">🗓️ 여행 종료 30일이 지나 새로 첨부한 파일은 저장할 때 자동으로 정리돼요. 티켓 링크를 이용해 주세요.</p>';
+  var note = fileKeepNotice(trip, it);
+  return note ? '<p class="fileexp">' + note + '</p>' : '';
+}
+
 /* ================= 저장소 ================= */
 var db = null;
 var UI_KEY = 'nayul_trip_ui_v1';   /* 마지막으로 보던 탭·Day·환전 필터·시간표 접힘을 기억해요 */
@@ -1487,8 +1555,9 @@ function timeHtml(it){
   return esc(it.t) + (it.end ? '<span class="tend">–' + esc(it.end) + '</span>' : '');
 }
 
-function itemRowHtml(it, date){
+function itemRowHtml(it, date, trip){
   var c = catOf(it.cat);
+  if (!trip) trip = cur();
   if (it.overnight){
     return '<div class="night" style="--catc:' + c.color + '">' +
       '<span class="time">' + timeHtml(it) + '</span><span class="rail"></span>' +
@@ -1508,6 +1577,8 @@ function itemRowHtml(it, date){
     if (isImgFile(f)) return;
     acts += '<a class="btn" href="' + esc(f.dataUrl) + '" target="_blank" rel="noopener" download="' + esc(f.name || 'file') + '">📄 ' + esc(docLabel(f)) + '</a>';
   });
+  var keepNote = fileKeepNotice(trip, it);
+  if (keepNote) acts += '<span class="fileexp">' + keepNote + '</span>';
   var murl = it.mapUrl || (it.map ? mapUrl(it.map) : '');
   if (murl) acts += '<a class="btn" href="' + esc(murl) + '" target="_blank" rel="noopener">📍 지도</a>';
   var linkUrl = it.link ? (typeof it.link === 'string' ? it.link : (it.link.url || '')) : '';
@@ -1714,11 +1785,12 @@ function renderPlan(trip, dates){
   var head = (trip.heads && trip.heads[date]) || '';
   var arr = (trip.itinerary[date] || []).slice().sort(byTime);
   var html = renderClockHtml(trip, date, arr) + '<div class="dayhead"><h2>Day ' + (ui.day+1) + ' · ' + (d.getMonth()+1) + '/' + d.getDate() + ' ' + DOW[d.getDay()] + '</h2>' +
-    '<button class="dhead" data-act="day-head">' + (head ? esc(head) + ' ✎' : '일정 제목 +') + '</button></div>';
+    '<button class="dhead" data-act="day-head">' + (head ? esc(head) + ' ✎' : '일정 제목 +') + '</button>' +
+    '<button class="addtop" data-act="item-add" aria-label="이 날에 일정 추가">＋ 일정 추가</button></div>';
   if (!arr.length){
-    html += '<div class="empty"><b>아직 일정이 없어요</b>아래 버튼으로 이 날의 첫 일정을 추가해 보세요.</div>';
+    html += '<div class="empty"><b>아직 일정이 없어요</b>위의 ＋ 일정 추가 버튼으로 이 날의 첫 일정을 추가해 보세요.</div>';
   } else {
-    html += '<div class="tl">' + arr.map(function(it){ return itemRowHtml(it, date); }).join('') + '</div>';
+    html += '<div class="tl">' + arr.map(function(it){ return itemRowHtml(it, date, trip); }).join('') + '</div>';
   }
   html += '<button class="addrow" data-act="item-add">＋ ' + (d.getMonth()+1) + '/' + d.getDate() + ' 일정 추가</button>';
   return html;
@@ -2744,6 +2816,7 @@ function openItemModal(id, pre){
   /* 모달에서 고친 첨부 목록은 저장을 눌러야 반영돼요 (원본은 건드리지 않아요) */
   formFiles = (it && Array.isArray(it.files) ? it.files : []).filter(function(f){ return f && f.dataUrl; })
     .map(function(f){ return { id: f.id || uid('f'), name: f.name || '티켓', type: f.type || '', dataUrl: f.dataUrl, size: f.size || 0 }; });
+  var fileNote = itemFileNoteHtml(trip, it);
 
   setSheet(sheetHead(it ? '일정 수정' : '일정 추가') +
     '<p class="note" style="margin:0 0 2px">' + (parseYmd(date).getMonth()+1) + '월 ' + parseYmd(date).getDate() + '일 · Day ' + (ui.day+1) + '</p>' +
@@ -2775,6 +2848,7 @@ function openItemModal(id, pre){
       '<input type="file" id="i_files" class="filein" accept="image/*,application/pdf,.pdf" multiple>' +
       '<div class="hint">QR·바코드 예약표는 이미지로 넣어 두면 일정 카드에서 <b>전체화면</b>으로 바로 띄울 수 있어요. 이미지는 최대 1200px로 자동 정리되고(WebP), 파일은 1.5MB까지 첨부돼요.</div>' +
       '<div class="filelist" id="i_filelist"></div>' +
+      fileNote +
       '<p class="fsize" id="i_filesize"></p>' +
       '<details class="adv"' + (it && it.overnight ? ' open' : '') + '><summary>＋ 추가 옵션 (숙박)</summary><div class="advbody">' +
         '<label class="ckline"><input type="checkbox" id="i_overnight"' + (it && it.overnight ? ' checked' : '') + '> 숙박으로 표시하고 간단히 보기</label>' +
@@ -3042,9 +3116,10 @@ function saveItem(){
     arr.push(data);
   }
   arr.sort(byTime);
+  var cleanedFiles = cleanupExpiredTripFiles();   /* 끝난 지 30일 지난 여행의 첨부는 저장할 때도 정리해요 */
   var saved = persist(); render(); closeSheet();
   if (saved === false) appAlert('첨부한 파일이 많아 이 기기에 저장하지 못했어요.\n사진 수를 줄이거나 티켓 링크를 이용해 주세요.');
-  toast(isEdit ? '일정을 수정했어요' : '일정을 추가했어요');
+  toast(cleanedFiles > 0 ? fileCleanMsg(cleanedFiles) : (isEdit ? '일정을 수정했어요' : '일정을 추가했어요'));
 }
 
 /* ================= 티켓 이미지 / 파일 첨부 ================= */
@@ -4418,9 +4493,11 @@ function applyPayload(data){
   var sp = Array.isArray(data.spends) ? data.spends : (Array.isArray(data.fxSpends) ? data.fxSpends : []);
   if (!hasSp && db && Array.isArray(db.fxSpends)) sp = db.fxSpends;
   db = normalize({ v:3, currentId: data.currentId, trips: data.trips, jpyExchanges: ex, fxSpends: sp });
+  var cleanedFiles = cleanupExpiredTripFiles();   /* 클라우드에서 불러온 뒤에도 종료 30일 지난 첨부는 정리 */
   ui.day = 0; ui.openBookId = null;
   try { localStorage.setItem(DATA_KEY, JSON.stringify(db)); } catch(e){}
   render();
+  if (cleanedFiles > 0){ scheduleCloudSave(); toast(fileCleanMsg(cleanedFiles)); }
   return true;
 }
 
@@ -4796,10 +4873,13 @@ function bindEvents(){
 function init(){
   if (!window.__TRIP_SEED) return;   /* 잠금이 풀려 데이터가 복호화되기 전에는 아무것도 그리지 않아요 (아래에서 다시 호출) */
   db = loadDB();
+  var cleanedFiles = cleanupExpiredTripFiles();   /* 종료 30일 지난 여행의 티켓 파일은 열 때 자동 정리 */
+  if (cleanedFiles > 0) persist();
   loadUiPrefs();      /* 새로고침해도 마지막에 보던 탭·Day로 열려요 */
   applyHashTab();
   bindEvents();
   render();
+  if (cleanedFiles > 0) toast(fileCleanMsg(cleanedFiles));
   syncHashTab();
   updateSyncBadge();
 }
