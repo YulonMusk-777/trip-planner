@@ -4,7 +4,7 @@
  * - 입장 잠금 화면도 index.html 안에 들어 있어 오프라인에서도 그대로 동작함
  * - Supabase(.supabase.co) 요청은 캐시하지 않고 그대로 네트워크로 보냄
  */
-const VERSION = 'v1.3.0';
+const VERSION = 'v1.3.1';
 const CACHE = 'trip-planner-' + VERSION;
 
 // 아이콘·매니페스트는 ?v= 쿼리로 옛 캐시를 강제로 무효화한다.
