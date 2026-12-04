@@ -5962,7 +5962,11 @@ window.__T = {
     __T.setConfirm(function(){ return Promise.resolve(true); });
     __T.setToast(function(){});
     var seed = deep(window.__TRIP_SEED);
-    __T.db = __T.normalize(deep(seed));
+    function freshDb(src){
+      var t = deep(src);
+      return __T.normalize({ v:2, currentId: t.id, trips:[t], jpyExchanges: t.jpyExchanges, fxSpends: [] });
+    }
+    __T.db = freshDb(seed);
     await delay(5);
 
     // ---- 환전: 사용자가 겪은 그대로 ----
@@ -5999,7 +6003,7 @@ window.__T = {
     ok('다시 병합해도 부활 안 함', !exList().some(function(x){ return x.id === delId; }), exList().length);
 
     // ---- 일정 ----
-    __T.db = __T.normalize(deep(seed)); await delay(5);
+    __T.db = freshDb(seed); await delay(5);
     var cb = cloud();
     var D = '2026-12-31';
     var iid = await addItem(D, '검증 일정', '11:00');
@@ -6103,7 +6107,7 @@ window.__T = {
     Object.keys(legacy.itinerary).forEach(function(d){ legacy.itinerary[d].forEach(function(it){ delete it.id; }); });
     legacy.jpyExchanges = [{ cur:'JPY', amt:'50000', krw:'430000', memo:'현금', date:'' },
                            { cur:'JPY', amt:'50000', krw:'430000', memo:'현금', date:'2026-12-02' }];
-    __T.db = __T.normalize(deep(legacy)); await delay(5);
+    __T.db = freshDb(legacy); await delay(5);
     var lb = cloud();
     var nbooks = books().length, nitems = Object.keys(trip().itinerary).reduce(function(s,d){ return s + trip().itinerary[d].length; }, 0);
     ok('옛 데이터: 모든 환전 기록에 아이디', exList().every(function(x){ return !!x.id; }), JSON.stringify(exList().map(function(x){return x.id;})));
