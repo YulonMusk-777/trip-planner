@@ -902,6 +902,7 @@ var FX_BASE = { JPY:100, VND:100 };
 var FX_SYM = { JPY:'¥', USD:'$', EUR:'€', GBP:'£', TWD:'NT$', THB:'฿', VND:'₫', CNY:'¥', HKD:'HK$', SGD:'S$', AUD:'A$', CAD:'C$', PHP:'₱', MYR:'RM', IDR:'Rp' };
 function fxBase(code){ return FX_BASE[code] || 1; }
 function fxSym(code){ return FX_SYM[code] || ''; }
+function fxName(code){ for (var i=0;i<FX_CURS.length;i++) if (FX_CURS[i].code === code) return FX_CURS[i].name; return code; }
 function fxIsCur(code){ for (var i=0;i<FX_CURS.length;i++) if (FX_CURS[i].code === code) return true; return false; }
 /* 외화 금액 표기 — ¥50,000 · $1,200 · ₫3,500,000 */
 function fxAmtTxt(code, n){
@@ -1710,7 +1711,7 @@ function fxRowHtml(x){
   var rt = exRate100(x);
   var krw = num(x.krw);
   return '<div class="fxrow">' +
-      '<div class="fxline"><b class="fxn">' + esc(x.memo || (fxUnit(code) + ' 환전')) + '</b>' +
+      '<div class="fxline"><b class="fxn">' + esc(x.memo || (fxName(code) + ' 환전')) + '</b>' +
         '<span class="fxa">' + fxAmtTxt(code, fxAmtOf(x)) + '</span>' +
         '<button type="button" class="wi" data-act="fx-edit" data-id="' + esc(x.id) + '" aria-label="환전 수정">✎</button></div>' +
       '<div class="fxmeta"><span class="fxd">' + fxDateTxt(x.date) + '</span>' +
