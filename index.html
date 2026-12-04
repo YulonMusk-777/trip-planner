@@ -190,6 +190,8 @@
   .hero .v{font-size:27px;font-weight:800;letter-spacing:-.03em;margin-top:1px}
   .hero .v small{font-size:14px;font-weight:700;margin-left:2px}
   .hero .fx{margin-top:9px;font-size:12.2px;color:rgba(255,255,255,.72);border-top:1px solid rgba(255,255,255,.15);padding-top:8px;font-weight:600}
+  .hero .jpy{margin-top:7px;font-size:11.6px;font-weight:700;color:rgba(190,242,220,.92)}
+  .hero .jpy b{font-size:13px;font-weight:800;color:#6EE7B7;letter-spacing:-.02em}
   /* ---------- 엔화 지갑 (환전 · 현지 지출) ---------- */
   .wallet{background:linear-gradient(180deg,rgba(255,255,255,.68),rgba(238,247,255,.6));border:1px solid var(--glass-edge);border-radius:var(--radius);
     -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
@@ -277,6 +279,7 @@
   .bdate{flex:0 0 44px;font-size:10.6px;font-weight:700;color:#96A6BC;text-align:right;white-space:nowrap}
   .bamt{flex:0 0 auto;min-width:74px;font-size:12.8px;font-weight:800;letter-spacing:-.03em;text-align:right;white-space:nowrap}
   .bamt.none{font-size:11px;font-weight:800;color:#96A6BC;letter-spacing:0}
+  .bamt.jpy{color:#0E9F6E}
   .bchv{flex:0 0 auto;width:11px;height:11px;stroke:#9FB0C7;stroke-width:2.4;fill:none;transition:transform .3s cubic-bezier(.4,0,.2,1),stroke .22s ease}
   .bitem.open .bchv{transform:rotate(180deg);stroke:var(--accent)}
   /* 실제 콘텐츠 높이만큼만 움직이는 0fr → 1fr 트랜지션 (열 때·닫을 때 모두 같은 속도) */
@@ -304,6 +307,9 @@
   .btotal .bdate{font-size:9.8px;color:#7B93BE}
   .btotal .bamt{font-size:13.8px;color:#1D4ED8}
   .btotal .bchv{visibility:hidden}
+  .btotal{flex-wrap:wrap}
+  .btotal .bjy{flex:1 0 100%;margin-top:4px;font-size:10.8px;font-weight:800;color:#0E9F6E;text-align:right;letter-spacing:-.01em}
+  .btotal .bjy b{font-weight:800}
   /* 카테고리별 묶음 헤더 */
   .bgrp{display:block}
   .bgrp + .bgrp{border-top:1px solid rgba(214,228,247,.9)}
@@ -312,6 +318,7 @@
   .bghead .gt svg{width:12.5px;height:12.5px;stroke:currentColor;stroke-width:2;fill:none;flex:0 0 auto}
   .bghead .gc{flex:0 0 auto;font-size:10.2px;font-weight:800;color:#96A6BC;background:rgba(255,255,255,.8);border:1px solid rgba(219,231,248,.9);border-radius:999px;padding:1px 6px}
   .bghead .gs{margin-left:auto;flex:0 0 auto;font-size:11.5px;font-weight:800;color:#1D4ED8;letter-spacing:-.02em}
+  .bghead .gs b{color:#0E9F6E;font-weight:800}
   @media (prefers-reduced-motion: reduce){
     .bpanel,.binner,.bchv{transition:none}
   }
@@ -1016,6 +1023,38 @@ function migrateCosts(t){
   t.costs = [];
 }
 
+/* 원화·엔화 지출을 통째로 갈라 두기 — 예전에 ‘지갑에 넣기’로 엔던 원화 항목은
+   원화 총 경비에만 남기고, 지갑에서 직접 등록한 엔화 지출만 지갑이 다룹니다. */
+function normalizeWallet(t){
+  (t.bookings || []).forEach(function(b){
+    if (!b) return;
+    if (b.wallet){
+      /* 지갑의 ＋ 현지 엔화 지출 추가 — 엔화 금액만 가지고 원화 총 경비에서는 빼요 */
+      b.cur = 'JPY';
+      b.unit = '엔';
+      b.price = '';
+      if (b.jpyUse == null) b.jpyUse = true;
+      if (!num(b.yenAmt)){
+        var m = String(b.sub || '').match(/([\d,.]+)\s*엔/);
+        if (m) b.yenAmt = m[1].replace(/,/g, '');
+      }
+      return;
+    }
+    if (b.cur === 'JPY'){
+      b.unit = '엔';
+      b.price = '';
+      if (b.jpyUse == null) b.jpyUse = true;
+      return;
+    }
+    /* 원화 항목은 엔화 지갑과 완전히 무관해요 */
+    if (b.jpyUse || b.yenAmt){
+      delete b.yenAmt;
+      b.jpyUse = false;
+    }
+    b.cur = 'KRW';
+  });
+}
+
 function normalize(o){
   o.v = 2;
   o.trips.forEach(function(t){
@@ -1034,6 +1073,7 @@ function normalize(o){
       arr.sort(byTime);
     });
     t.bookings.forEach(function(b){ if (!CATS[b.cat]) b.cat = inferCat(b); });
+    normalizeWallet(t);
   });
   if (!o.currentId || !o.trips.some(function(t){ return t.id === o.currentId; })) o.currentId = o.trips[0].id;
   return o;
@@ -1229,10 +1269,14 @@ function bookRowDate(b){
 function bookInfoCells(b){
   var cells = [];
   if (b.vendor) cells.push({ k:'구매처', v:b.vendor });
-  var price = num(b.price);
+  var jpy = isJpyItem(b);
+  var price = jpy ? 0 : num(b.price);
   if (price) cells.push({ k:'결제 금액', v: won(price) + '원' });
-  var subTxt = bookingSubTxt(b);
-  if (subTxt) cells.push({ k:'외화 결제', v: subTxt });
+  if (jpy && bookingYenAmt(b)) cells.push({ k:'엔화 결제', v: yenTxt(bookingYenAmt(b)) + ' · 엔화 지갑에서 계산' });
+  if (!jpy){
+    var subTxt = bookingSubTxt(b);
+    if (subTxt) cells.push({ k:'외화 결제', v: subTxt });
+  }
   var rows = (b.rows || []);
   var used = {}, ci = -1, co = -1;
   rows.forEach(function(r, i){
@@ -1292,7 +1336,9 @@ function bookSubListHtml(b){
       '<span class="amt">' + main + (note ? '<i>' + esc(note) + '</i>' : '') + '</span></li>';
   }).join('');
   var totalTxt = '';
-  if (num(b.price) > 0){
+  if (isJpyItem(b) && bookingYenAmt(b)){
+    totalTxt = yenTxt(bookingYenAmt(b));
+  } else if (num(b.price) > 0){
     totalTxt = won(num(b.price)) + '원';
   } else if (fxOrder.length){
     totalTxt = fxOrder.map(function(c){ return won(String(Math.round(fxSum[c] * 100) / 100)) + fxUnit(c); }).join(' · ');
@@ -1317,7 +1363,9 @@ function bookPanelHtml(b){
 }
 function bookRowHtml(b){
   var c = catOf(b.cat);
-  var price = num(b.price);
+  var jpy = isJpyItem(b);
+  var yenAmt = jpy ? bookingYenAmt(b) : 0;
+  var price = jpy ? 0 : num(b.price);
   var open = ui.openBookId === b.id;
   var date = bookRowDate(b);
   return '<div class="bitem' + (open ? ' open' : '') + '" data-id="' + esc(b.id) + '">' +
@@ -1325,7 +1373,7 @@ function bookRowHtml(b){
       '<span class="btile" style="color:' + c.color + ';background:' + c.bg + '">' + c.icon + '</span>' +
       '<span class="bname">' + esc(b.title) + '</span>' +
       '<span class="bdate">' + esc(date) + '</span>' +
-      '<span class="bamt' + (price ? '' : ' none') + '">' + (price ? won(price) : '미정') + '</span>' +
+      '<span class="bamt' + (price || yenAmt ? (yenAmt ? ' jpy' : '') : ' none') + '">' + (price ? won(price) : (yenAmt ? yenTxt(yenAmt) : '미정')) + '</span>' +
       '<svg class="bchv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
     '</button>' +
     '<div class="bpanel" id="bp-' + esc(b.id) + '" aria-hidden="' + (open ? 'false' : 'true') + '">' +
@@ -1364,9 +1412,16 @@ function jpyAvgRate(t){
   var y = jpyExTotal(t), k = jpyExKrw(t);
   return (y > 0 && k > 0) ? k / y : 0;
 }
-/* 예약 한 건에 적힌 엔화 금액 — 지갑에서 추가한 지출(yenAmt) → 비용 상세 내역(parts) → 외화 표기(sub·fx) */
+/* 엔화로 등록한 지출인지 — 결제 통화를 엔화(¥)로 고른 항목이거나 지갑에서 추가한 지출만 해당해요.
+   비용 상세 내역에 적힌 엔화는 참고용 표기라서 절대 지갑과 엮이지 않아요. */
+function isJpyItem(b){
+  return !!b && (b.cur === 'JPY' || b.wallet === true);
+}
+/* 예약 한 건에 적힌 엔화 금액 — 엔화 항목의 yenAmt → 비용 상세 내역(parts) → 외화 표기(fx) */
 function bookingYenAmt(b){
   if (!b) return 0;
+  if (b.jpyUse === false) return 0;
+  if (!isJpyItem(b)) return 0;          /* 원화 항목은 지갑과 무관해요 */
   var direct = num(b.yenAmt);
   if (direct) return direct;
   var sum = 0, parts = b.parts || [];
@@ -1381,28 +1436,23 @@ function bookingYenAmt(b){
   if (fa > 0 && (fx.cur || 'JPY') === 'JPY') return fa;
   return 0;
 }
-/* 남은 엔화에서 차감할 항목인지 — 지갑에서 추가했거나, 엔화로 직접 적었거나, 사용자가 ‘넣기’로 표시한 건 */
+/* 남은 엔화에서 차감할 항목 — 엔화로 등록한 지출만. 원화 항목은 여기서 절대 빠지지 않아요 */
 function yenCounted(b){
-  if (!b || b.jpyUse === false) return false;
-  if (b.jpyUse === true || b.wallet) return true;
-  var parts = b.parts || [];
-  for (var i = 0; i < parts.length; i++){
-    var p = parts[i] || {};
-    if (parseFloat(String(p.amount == null ? '' : p.amount).replace(/,/g, '')) > 0 && (p.cur || 'JPY') === 'JPY') return true;
-  }
-  return false;
+  return isJpyItem(b) && b.jpyUse !== false && bookingYenAmt(b) > 0;
 }
 function jpyUsedTotal(t){
   var s = 0;
   (t.bookings || []).forEach(function(b){ if (yenCounted(b)) s += bookingYenAmt(b); });
   return Math.round(s * 100) / 100;
 }
-/* 지갑에서 추가한 지출은 평균 환율로 원화를 다시 계산해 총 경비에 맞춰 줘요 */
+/* 엔화 지출은 원화 총 경비에 더하지 않아요 — 예전에 환율로 계산해 둔 원화 값(price)은 비워 둡니다 */
 function refreshWalletPrices(t){
-  var rate = jpyAvgRate(t);
-  if (!rate) return;
   (t.bookings || []).forEach(function(b){
-    if (b.wallet && num(b.yenAmt)) b.price = String(Math.round(num(b.yenAmt) * rate));
+    if (!isJpyItem(b)) return;
+    b.cur = 'JPY';
+    b.unit = '엔';
+    b.price = '';
+    b.jpyUse = b.jpyUse !== false;
   });
 }
 function yenTxt(n){
@@ -1448,18 +1498,10 @@ function walletHtml(t){
 
   var usedRows = (t.bookings || []).filter(function(b){ return yenCounted(b) && bookingYenAmt(b) > 0; });
   if (usedRows.length){
-    html += '<div class="wlist"><span class="wcap">사용 내역</span>' + usedRows.map(function(b){
+    html += '<div class="wlist"><span class="wcap">엔화 지출 내역</span>' + usedRows.map(function(b){
       return '<div class="wrow"><span class="nm">' + esc(b.title) + '</span>' +
         '<span class="yen">' + yenTxt(bookingYenAmt(b)) + '</span>' +
-        (b.wallet ? '<button type="button" class="wi" data-act="jpyspend-edit" data-id="' + esc(b.id) + '" aria-label="지출 수정">✎</button>' : '') +
-        '<button type="button" class="wi" data-act="jpy-use-off" data-id="' + esc(b.id) + '" aria-label="지갑에서 빼기">빼기</button></div>';
-    }).join('') + '</div>';
-  }
-
-  var sug = (t.bookings || []).filter(function(b){ return !yenCounted(b) && bookingYenAmt(b) > 0; });
-  if (sug.length){
-    html += '<div class="wsug"><span class="wcap">엔화로 적힌 예약·지출 — 지갑에 넣기</span>' + sug.map(function(b){
-      return '<button type="button" data-act="jpy-use-on" data-id="' + esc(b.id) + '">＋ ' + esc(b.title) + ' ' + yenTxt(bookingYenAmt(b)) + '</button>';
+        '<button type="button" class="wi" data-act="' + (b.wallet ? 'jpyspend-edit' : 'book-edit') + '" data-id="' + esc(b.id) + '" aria-label="지출 수정">✎</button></div>';
     }).join('') + '</div>';
   }
 
@@ -1467,10 +1509,22 @@ function walletHtml(t){
   return html + '</section>';
 }
 
+/* 원화·엔화를 섞지 않고 나란히 보여 줄 때 쓰는 문구 (42,500원 · ¥3,500) */
+function amtMixTxt(krw, yen, unp){
+  var out = [];
+  if (krw) out.push(won(krw) + '원');
+  if (yen) out.push('<b>' + yenTxt(yen) + '</b>');
+  if (!out.length) return unp ? '금액 미정' : '—';
+  return out.join(' · ');
+}
 function renderBook(trip){
-  /* 총 경비 = 예약·지출 항목 금액 자동 합산 */
-  var total = 0, unpriced = 0, freeCnt = 0;
+  /* 총 경비 = 원화로 낸 금액(금액(원))만 자동 합산. 엔화 지출은 엔화 지갑에서만 계산해요 */
+  var total = 0, unpriced = 0, freeCnt = 0, yenTotal = 0;
   trip.bookings.forEach(function(b){
+    if (isJpyItem(b)){
+      if (b.jpyUse !== false) yenTotal += bookingYenAmt(b);
+      return;
+    }
     var p = num(b.price);
     total += p;
     if (!p) unpriced++;
@@ -1478,8 +1532,9 @@ function renderBook(trip){
   });
   var n = trip.bookings.length;
   var html = '<div class="hero">' +
-    '<div class="k">' + esc(trip.title) + ' · 총 경비</div>' +
+    '<div class="k">' + esc(trip.title) + ' · 원화 총 경비</div>' +
     '<div class="v">' + (total ? won(total) : '—') + '<small>원</small></div>' +
+    (yenTotal > 0 ? '<div class="jpy">엔화 지출 <b>' + yenTxt(yenTotal) + '</b> · 엔화 지갑에서 따로 계산해요</div>' : '') +
     '<div class="fx">내역 ' + n + '건' + (unpriced ? ' · 금액 미정 ' + unpriced + '건' : '') +
       (freeCnt ? ' · 무료취소 ' + freeCnt + '건' : '') + '</div>' +
     '</div>';
@@ -1500,26 +1555,34 @@ function renderBook(trip){
       var rows = [];
       trip.bookings.forEach(function(b){ if (bookGroupOf(b.cat || 'etc').key === G.key) rows.push(b); });
       if (!rows.length) return;
-      var sub = 0, unp = 0;
-      rows.forEach(function(b){ var p = num(b.price); sub += p; if (!p) unp++; });
+      var sub = 0, subYen = 0, unp = 0;
+      rows.forEach(function(b){
+        if (isJpyItem(b)){
+          if (b.jpyUse !== false) subYen += bookingYenAmt(b);
+          return;
+        }
+        var p = num(b.price); sub += p; if (!p) unp++;
+      });
       html += '<div class="bgrp">' +
         '<div class="bghead"><span class="gt" style="color:' + G.color + '">' + G.icon + esc(G.label) + '</span>' +
           '<span class="gc">' + rows.length + '건</span>' +
-          '<span class="gs">' + (sub ? won(sub) + '원' : (unp ? '금액 미정' : '—')) + '</span></div>' +
+          '<span class="gs">' + amtMixTxt(sub, subYen, unp) + '</span></div>' +
         rows.map(bookRowHtml).join('') + '</div>';
     });
     html += '<div class="btotal">' +
         '<span class="bname">합계 · ' + n + '건</span>' +
         '<span class="bdate">' + (who ? who[1] + '인 기준' : '') + '</span>' +
-        '<span class="bamt">' + (total ? won(total) : '—') + '</span>' +
+        '<span class="bamt">' + (total ? won(total) + '원' : '—') + '</span>' +
         '<svg class="bchv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
+        (yenTotal > 0 ? '<span class="bjy">＋ 엔화 지출 <b>' + yenTxt(yenTotal) + '</b> · 원화 합계와 따로 계산해요</span>' : '') +
       '</div>' +
     '</div>';
   }
 
   html += '<p class="note">· 카테고리별로 묶었어요. 줄을 누르면 상세 정보가 펼쳐지고, 다시 누르면 접혀요.<br>' +
-    '· <b>✎ 수정</b>에서 비용 상세 내역(항목·외화)을 적으면 합계가 자동으로 반영돼요.<br>' +
-    '· 엔화 지갑에 환전한 엔을 적고 현지에서 쓴 엔을 더하면 남은 엔화를 바로 볼 수 있어요.<br>' +
+    '· <b>원화로 낸 돈</b>은 <b>금액 (원)</b>에 적으면 원화 총 경비에만 더해져요.<br>' +
+    '· <b>엔화로 낸 돈</b>은 결제 통화를 <b>엔화(¥)</b>로 고르거나 엔화 지갑의 <b>＋ 현지 엔화 지출 추가</b>로 넣으면 엔화 지갑에서만 계산되고 원화 총 경비에는 더해지지 않아요.<br>' +
+    '· 비용 상세 내역에 적은 엔화는 참고용 표기라서 지갑에서 빠지지 않아요.<br>' +
     '· 공개 링크라 예약번호·PIN은 일부 가렸어요. 전체 번호는 원본에서 확인해 주세요.<br>' +
     '· 금액을 비워 둔 내역은 <b>금액 미정</b>으로 표시돼요.</p>';
   return html;
@@ -2294,7 +2357,10 @@ function updateCostSum(){
   var parts = readCostParts(), sum = costPartsSum(parts);
   var sumEl = $('#b_cost_sum');
   if (sumEl) sumEl.textContent = sum ? won(sum) + '원' : '—';
+  var curEl = $('#b_cur');
+  var isJpy = !!(curEl && curEl.value === 'JPY');
   var p = $('#b_price');
+  if (isJpy){ COST_AUTO.on = false; return; }   /* 엔화 항목은 금액(엔)에 직접 적어요 */
   if (p && sum && (!String(p.value).trim() || COST_AUTO.on)){
     p.value = won(sum);
     COST_AUTO.on = true;
@@ -2314,6 +2380,8 @@ function applyCostRow(btn){
 function applyCostSum(){
   var p = $('#b_price');
   if (!p) return;
+  var curEl = $('#b_cur');
+  if (curEl && curEl.value === 'JPY'){ toast('엔화 항목은 금액(엔)에 직접 적어 주세요'); return; }
   var sum = costPartsSum(readCostParts());
   if (!sum){ toast('내역에 원화 금액을 먼저 적어 주세요'); return; }
   p.value = won(sum);
@@ -2334,6 +2402,8 @@ function openBookModal(id){
   var when = bookDateTime(b);
   var parts = bookingParts(b);
   if (!parts.length) parts = [{}];
+  var selCur = (b && isJpyItem(b)) ? 'JPY' : 'KRW';
+  var priceVal0 = b ? (selCur === 'JPY' ? (bookingYenAmt(b) ? won(bookingYenAmt(b)) : '') : (num(b.price) ? won(num(b.price)) : '')) : '';
   var rows = (b && b.rows && b.rows.length) ? b.rows : [{ k:'', v:'' }];
   setSheet(sheetHead(b ? '예약·지출 수정' : '예약·지출 추가') +
     '<form id="bookForm">' +
@@ -2350,13 +2420,23 @@ function openBookModal(id){
         '<div><label class="fl" for="b_time">출발 시간</label><input id="b_time" class="in" type="time" value="' + esc(when.time) + '"></div>' +
         '<div><label class="fl" for="b_end_time">도착 시간 (선택)</label><input id="b_end_time" class="in" type="time" value="' + esc(when.endTime) + '"></div>' +
       '</div>' +
-      '<label class="fl" for="b_price">금액 (원)</label>' +
-      '<input id="b_price" class="in" inputmode="numeric" placeholder="123,456원" value="' + esc(b && b.price ? won(b.price) : '') + '">' +
+      '<label class="fl">결제 통화</label>' +
+      '<div class="chips" id="b_curs">' +
+        curChip('KRW', '원화 (₩)', selCur === 'KRW') +
+        curChip('JPY', '엔화 (¥)', selCur === 'JPY') +
+      '</div>' +
+      '<input type="hidden" id="b_cur" value="' + selCur + '">' +
+      '<label class="fl" for="b_price" id="b_price_label">' + (selCur === 'JPY' ? '금액 (엔)' : '금액 (원)') + '</label>' +
+      '<input id="b_price" class="in" inputmode="numeric" placeholder="' + (selCur === 'JPY' ? '예: 3,500' : '123,456원') + '" value="' + esc(priceVal0) + '">' +
+      '<div class="hint" id="b_cur_hint" style="margin-top:5px">' + (selCur === 'JPY'
+        ? '엔화 지갑에서만 빠지고 <b>원화 총 경비에는 더해지지 않아요</b>.'
+        : '원화 총 경비에 더해져요. 엔화 지갑에서는 빠지지 않아요.') + '</div>' +
       '<label class="fl">비용 상세 내역</label>' +
       '<div class="costrows" id="costRows">' + parts.map(costRowHtml).join('') + '</div>' +
       '<button type="button" class="kvadd" style="margin-top:6px" data-act="costrow-add">＋ 내역 추가</button>' +
       '<div class="costfoot"><span>내역 합계 <b id="b_cost_sum">—</b></span>' +
         '<button type="button" class="mini" data-act="cost-sum">금액에 반영</button></div>' +
+      '<div class="hint" style="margin-top:4px">비용 상세 내역의 엔화 금액은 참고용이에요. 엔화 지갑에서 빼려면 결제 통화를 <b>엔화(¥)</b>로 고르거나 예약·지출의 <b>＋ 현지 엔화 지출 추가</b>로 넣어 주세요.</div>' +
       '<label class="fl">상세 항목</label>' +
       '<div id="kvRows">' + rows.map(function(r){ return kvRowHtml(r.k || '', r.v || ''); }).join('') + '</div>' +
       '<button type="button" class="kvadd" data-act="kv-add">＋ 항목 추가</button>' +
@@ -2380,15 +2460,19 @@ function openBookModal(id){
       '</div>' +
     '</form>');
   $('#sheet').classList.add('wide');
-  /* 금액(원)이 내역 합계와 같거나 비어 있으면 내역 합계를 따라가도록 */
+  /* 금액(원)이 내역 합계와 같거나 비어 있으면 내역 합계를 따라가도록 (엔화 항목은 직접 적어요) */
   var sum0 = costPartsSum(readCostParts());
   var cur0 = num($('#b_price') ? $('#b_price').value : '');
-  COST_AUTO.on = !cur0 || cur0 === sum0;
+  COST_AUTO.on = selCur === 'JPY' ? false : (!cur0 || cur0 === sum0);
   updateCostSum();
 }
 
 function kindChip(k, label, on){
   return '<button type="button" class="chip' + (on?' on':'') + '" data-act="pick-kind" data-kind="' + k + '"' +
+    ' style="' + (on ? 'border-color:var(--accent);color:var(--accent);background:var(--accent-soft)' : '') + '">' + label + '</button>';
+}
+function curChip(k, label, on){
+  return '<button type="button" class="chip' + (on?' on':'') + '" data-act="pick-book-cur" data-cur="' + k + '"' +
     ' style="' + (on ? 'border-color:var(--accent);color:var(--accent);background:var(--accent-soft)' : '') + '">' + label + '</button>';
 }
 function kvRowHtml(k, v){
@@ -2417,8 +2501,11 @@ function saveBooking(){
   rows = syncWhenRows(rows, date, time, endTime);
 
   var parts = readCostParts();
-  var priceVal = String(num($('#b_price').value) || '');
-  if (!priceVal && parts.length) priceVal = String(costPartsSum(parts));
+  var curEl = $('#b_cur');
+  var curSel = (curEl && curEl.value === 'JPY') ? 'JPY' : 'KRW';
+  var amountVal = String(num($('#b_price').value) || '');
+  var priceVal = curSel === 'JPY' ? '' : amountVal;
+  if (!priceVal && parts.length && curSel !== 'JPY') priceVal = String(costPartsSum(parts));
 
   /* 외화 표기(12,345엔)와 세부 내역 표는 비용 상세 내역에서 만들어요 */
   var fxParts = parts.filter(function(p){ return parseFloat(p.amount) > 0; });
@@ -2434,6 +2521,7 @@ function saveBooking(){
       subTxt = fxParts.slice(0, 2).map(function(p){ return won(p.amount) + fxUnit(p.cur); }).join(' · ');
     }
   } else if (!parts.length && old && old.sub) subTxt = old.sub;
+  if (curSel === 'JPY' && amountVal) subTxt = won(amountVal) + '엔';
 
   /* 1줄이라도 항목명이나 금액(원화·외화)이 있으면 카드에 표로 보여 줘요.
      다만 1줄뿐이고 항목명이 없으면 카드 위 외화 표기(sub)와 겹치므로 표를 만들지 않아요. */
@@ -2456,7 +2544,8 @@ function saveBooking(){
     cat: $('#b_cat').value || 'etc',
     vendor: $('#b_vendor').value.trim(),
     price: priceVal,
-    unit: '원',
+    unit: curSel === 'JPY' ? '엔' : '원',
+    cur: curSel,
     sub: subTxt,
     date: date,
     time: time,
@@ -2468,17 +2557,22 @@ function saveBooking(){
     kind: $('#b_kind').value || 'muted',
     link: linkUrl ? { label: $('#b_link_label').value.trim() || '링크', url: linkUrl } : null
   };
-  if (subsOut.length) data.subs = subsOut;
-  /* 지갑에서 보고 있는 지출·엔화 차감 항목은 수정한 외화 금액을 지갑에도 맞춰 줘요 */
-  if (old && (old.wallet || old.jpyUse === true)){
-    var yenSum = 0;
-    fxParts.forEach(function(p){ if ((p.cur || 'JPY') === 'JPY') yenSum += parseFloat(p.amount) || 0; });
-    if (yenSum > 0) data.yenAmt = String(Math.round(yenSum * 100) / 100);
-    else if (old.wallet && data.sub){
-      var ym = String(data.sub).match(/^([\d,.]+)\s*엔/);
-      if (ym) data.yenAmt = ym[1].replace(/,/g, '');
-    }
+  /* 엔화 항목은 엔화 지갑에서만, 원화 항목은 원화 총 경비에서만 계산해요 */
+  if (curSel === 'JPY'){
+    data.price = '';
+    data.unit = '엔';
+    data.cur = 'JPY';
+    data.yenAmt = amountVal;
+    data.jpyUse = true;
+    data.wallet = !!(old && old.wallet);
+  } else {
+    data.cur = 'KRW';
+    data.unit = '원';
+    data.yenAmt = '';
+    data.jpyUse = false;
+    data.wallet = false;
   }
+  if (subsOut.length) data.subs = subsOut;
   if (old){
     Object.assign(old, data);
     if (!subsOut.length) delete old.subs;
@@ -2621,8 +2715,8 @@ function openJpySpendModal(id){
       '<label class="fl">카테고리</label>' +
       '<div class="chips cats" id="js_cats">' + chips + '</div>' +
       '<input type="hidden" id="js_cat" value="' + selCat + '">' +
-      (jpyAvgRate(t) ? '<div class="hint">지금까지 환전한 평균 환율 100엔=' + rateStr(jpyAvgRate(t) * 100) + '원으로 원화 환산해 총 경비에도 반영해요.</div>'
-                     : '<div class="hint">환전 내역에 원화 금액을 적어 두면 이 지출도 총 경비에 원화로 환산돼요. 지금은 엔화 금액만 기록해요.</div>') +
+      (jpyAvgRate(t) ? '<div class="hint">지금까지 환전한 평균 환율 100엔=' + rateStr(jpyAvgRate(t) * 100) + '원이에요. 이 지출은 엔화 지갑에서만 빠지고 원화 총 경비에는 더하지 않아요.</div>'
+                     : '<div class="hint">이 지출은 엔화 지갑에서만 빠지고 원화 총 경비에는 더하지 않아요.</div>') +
       '<div class="err" id="js_err"></div>' +
       '<div class="sheet-acts">' +
         (b ? '<button type="button" class="btn big danger" data-act="book-del" data-id="' + b.id + '">삭제</button>' : '') +
@@ -2638,13 +2732,13 @@ function saveJpySpend(){
   if (!title){ showErr('js_err', '무엇에 썼는지 적어 주세요.'); return; }
   if (!yen){ showErr('js_err', '엔화 금액을 입력해 주세요.'); return; }
   var cat = $('#js_cat').value || 'etc';
-  var rate = jpyAvgRate(t);
   var isEdit = !!editCtx.id;
   var data = {
     cat: cat,
     title: title,
-    price: rate ? String(Math.round(yen * rate)) : '',
-    unit: '원',
+    price: '',
+    unit: '엔',
+    cur: 'JPY',
     sub: won(yen) + '엔',
     wallet: true,
     jpyUse: true,
@@ -2664,18 +2758,6 @@ function saveJpySpend(){
   }
   persist(); render(); closeSheet();
   toast(isEdit ? '현지 지출을 수정했어요' : '현지 엔화 지출을 추가했어요');
-}
-function setJpyUse(id, on){
-  var t = cur();
-  if (!t) return;
-  var b = t.bookings.filter(function(x){ return x.id === id; })[0];
-  if (!b) return;
-  b.jpyUse = !!on;
-  if (on && !num(b.yenAmt)){
-    var amt = bookingYenAmt(b);
-    if (amt) b.yenAmt = String(amt);
-  }
-  persist(); render();
 }
 function pickJpySpendCat(k){
   var hidden = $('#js_cat');
@@ -3053,13 +3135,12 @@ function handleAct(a){
     case 'jpyx-del': deleteJpyExchange(a.dataset.id); break;
     case 'jpyspend-add': openJpySpendModal(null); break;
     case 'jpyspend-edit': openJpySpendModal(a.dataset.id); break;
-    case 'jpy-use-on': setJpyUse(a.dataset.id, true); break;
-    case 'jpy-use-off': setJpyUse(a.dataset.id, false); break;
     case 'pick-jpyspend-cat': pickJpySpendCat(a.dataset.cat); break;
     case 'sug-pick': pickSugItem(+a.dataset.idx); break;
     case 'map-off': turnMapOff(); break;
     case 'map-on': turnMapOn(); break;
     case 'pick-book-cat': pickBookCat(a.dataset.cat); break;
+    case 'pick-book-cur': pickBookCur(a.dataset.cur); break;
     case 'pick-kind': pickKind(a.dataset.kind); break;
     case 'kv-add': {
       var box = $('#kvRows');
@@ -3112,6 +3193,28 @@ function pickBookCat(k){
     chips[i].style.color = on ? c.color : '';
     chips[i].style.background = on ? c.bg : '';
   }
+}
+function pickBookCur(k){
+  var hidden = $('#b_cur');
+  if (!hidden) return;
+  hidden.value = k;
+  var chips = document.querySelectorAll('#b_curs .chip');
+  for (var i = 0; i < chips.length; i++){
+    var on = chips[i].dataset.cur === k;
+    chips[i].classList.toggle('on', on);
+    chips[i].style.borderColor = on ? 'var(--accent)' : '';
+    chips[i].style.color = on ? 'var(--accent)' : '';
+    chips[i].style.background = on ? 'var(--accent-soft)' : '';
+  }
+  var lb = $('#b_price_label');
+  if (lb) lb.textContent = (k === 'JPY' ? '금액 (엔)' : '금액 (원)');
+  var p = $('#b_price');
+  if (p) p.placeholder = (k === 'JPY' ? '예: 3,500' : '123,456원');
+  var hint = $('#b_cur_hint');
+  if (hint) hint.innerHTML = (k === 'JPY'
+    ? '엔화 지갑에서만 빠지고 <b>원화 총 경비에는 더해지지 않아요</b>.'
+    : '원화 총 경비에 더해져요. 엔화 지갑에서는 빠지지 않아요.');
+  updateCostSum();
 }
 function pickKind(k){
   var hidden = $('#b_kind');
