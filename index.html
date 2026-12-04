@@ -257,6 +257,24 @@
   .whead{display:flex;align-items:center;gap:6px;margin-bottom:5px}
   .whead .wt{flex:1;min-width:0;font-size:11.8px;font-weight:800;color:var(--ink2);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .whead .mini{flex:0 0 auto;padding:3px 8px;font-size:11px;border-radius:7px}
+  .whead .wfold{display:inline-flex;align-items:center;gap:2px}
+  .whead .wfold svg{width:10.5px;height:10.5px;stroke:currentColor;stroke-width:2.6;fill:none;transition:transform .18s}
+  .wallet.open .whead .wfold svg{transform:rotate(180deg)}
+  /* 접혔을 때 한 줄 요약 */
+  .wsum{display:flex;align-items:center;gap:5px;width:100%;margin:0;padding:1px 0 2px;border:0;background:none;font:inherit;
+    font-size:11.6px;font-weight:800;color:var(--ink2);letter-spacing:-.02em;text-align:left;cursor:pointer;line-height:1.5;
+    white-space:nowrap;overflow:hidden;-webkit-tap-highlight-color:transparent}
+  .wsum>b,.wsum span>b{color:var(--ink);font-weight:800}
+  .wsum .ws1>b{color:#0E9F6E}
+  .wsum .ws1.over>b{color:#DC2626}
+  .wsum .wsd{color:#B7C4D6;font-weight:800}
+  .wallet.open .wsum{display:none}
+  /* 펼쳤을 때 본문 — 높이를 부드럽게 늘려요 */
+  .wbody{display:grid;grid-template-rows:0fr;margin-top:0;opacity:0;visibility:hidden;
+    transition:grid-template-rows .26s ease,margin-top .26s ease,opacity .18s ease,visibility 0s linear .26s}
+  .wallet.open .wbody{grid-template-rows:1fr;margin-top:5px;opacity:1;visibility:visible;
+    transition:grid-template-rows .26s ease,margin-top .26s ease,opacity .24s ease .04s,visibility 0s}
+  .wbody>.wbody-in{overflow:hidden;min-height:0}
   .wmain{display:flex;align-items:baseline;gap:6px}
   .wmain .k{font-size:11px;font-weight:800;color:var(--ink3)}
   .wmain .v{font-size:26px;font-weight:800;letter-spacing:-.035em;color:#0E9F6E;line-height:1.15}
@@ -1163,7 +1181,7 @@ function todayStr(){ return ymd(new Date()); }
 var db = null;
 var UI_KEY = 'nayul_trip_ui_v1';   /* 마지막으로 보던 탭·Day·환전 필터·시간표 접힘을 기억해요 */
 var TABS = ['plan','book','fx','check'];
-var ui = { tab:'plan', day:0, openBookId:null, fxCur:'ALL', clockOpen:true };
+var ui = { tab:'plan', day:0, openBookId:null, fxCur:'ALL', clockOpen:true, walletOpen:false };
 function loadUiPrefs(){
   var o = null;
   try { o = JSON.parse(localStorage.getItem(UI_KEY) || 'null'); } catch(e){ o = null; }
@@ -1175,10 +1193,11 @@ function loadUiPrefs(){
     else for (var i = 0; i < FX_CURS.length; i++) if (FX_CURS[i].code === o.fxCur){ ui.fxCur = o.fxCur; break; }
   }
   if (typeof o.clockOpen === 'boolean') ui.clockOpen = o.clockOpen;
+  if (typeof o.walletOpen === 'boolean') ui.walletOpen = o.walletOpen;   /* 엔화 지갑 접힘/펼침 */
 }
 function saveUiPrefs(){
   try {
-    localStorage.setItem(UI_KEY, JSON.stringify({ tab: ui.tab, day: ui.day, fxCur: ui.fxCur, clockOpen: ui.clockOpen !== false }));
+    localStorage.setItem(UI_KEY, JSON.stringify({ tab: ui.tab, day: ui.day, fxCur: ui.fxCur, clockOpen: ui.clockOpen !== false, walletOpen: ui.walletOpen === true }));
   } catch(e){}
 }
 /* 주소 뒤 #book 처럼 탭이 붙어 있으면 그 탭으로 열어요 */
@@ -2010,9 +2029,18 @@ function walletHtml(t){
   var pct = total > 0 ? Math.min(100, Math.round(used / total * 100)) : (used > 0 ? 100 : 0);
   var over = left < 0;
   var rate = jpyAvgRate(t);
-  var html = '<section class="wallet" aria-label="엔화 지갑">' +
+  var open = ui.walletOpen === true;
+  var html = '<section class="wallet' + (open ? ' open' : '') + '" aria-label="엔화 지갑">' +
     '<div class="whead"><span class="wt">💴 엔화 지갑 · 환전 / 현지 지출</span>' +
+      '<button type="button" class="mini wfold" data-act="wallet-toggle" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="walletBody">' +
+        (open ? '접기' : '펼치기') + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' +
       '<button type="button" class="mini" data-act="jpyx-add">＋ 환전</button></div>' +
+    /* 접힌 상태에서 보이는 한 줄 요약 */
+    '<button type="button" class="wsum" data-act="wallet-toggle" aria-label="엔화 지갑 ' + (open ? '접기' : '펼치기') + '">' +
+      '<span class="ws1' + (over ? ' over' : '') + '">남은 엔화 <b>' + yenTxt(left) + '</b></span><span class="wsd">·</span>' +
+      '<span>환전 <b>' + yenTxt(total) + '</b></span><span class="wsd">·</span>' +
+      '<span>사용 <b>' + yenTxt(used) + '</b></span></button>' +
+    '<div class="wbody" id="walletBody" aria-hidden="' + (open ? 'false' : 'true') + '"><div class="wbody-in">' +
     '<div class="wmain"><span class="k">남은 엔화</span><span class="v' + (over ? ' over' : '') + '">' + yenTxt(left) + '</span></div>' +
     '<div class="wstat"><span>환전 <b>' + yenTxt(total) + '</b></span><span>사용 <b>' + yenTxt(used) + '</b></span>' +
       (rate ? '<span>평균 <b>100엔=' + rateStr(rate * 100) + '원</b></span>' : '') + '</div>' +
@@ -2063,7 +2091,21 @@ function walletHtml(t){
   }
 
   html += '<button type="button" class="wadd" data-act="jpyspend-add">＋ 현지 엔화 지출 추가</button>';
-  return html + '</section>';
+  return html + '</div></div></section>';
+}
+/* 지갑을 다시 그리지 않고 접힘/펼침만 바꿔요 (부드러운 높이 애니메이션 유지) */
+function applyWalletOpen(w, open){
+  if (!w) return;
+  w.classList.toggle('open', open);
+  var body = w.querySelector('.wbody');
+  if (body) body.setAttribute('aria-hidden', open ? 'false' : 'true');
+  var btn = w.querySelector('.whead [data-act="wallet-toggle"]');
+  if (btn){
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.innerHTML = (open ? '접기' : '펼치기') + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  }
+  var sum = w.querySelector('.wsum');
+  if (sum) sum.setAttribute('aria-label', '엔화 지갑 ' + (open ? '접기' : '펼치기'));
 }
 
 /* ================= 환전 탭 (모든 여행 공통) ================= */
@@ -4100,6 +4142,10 @@ function handleAct(a){
     case 'book-toggle': toggleBook(a.dataset.id); break;
     case 'book-edit': openBookModal(a.dataset.id); break;
     case 'book-del': deleteBooking(a.dataset.id); break;
+    case 'wallet-toggle':
+      ui.walletOpen = !ui.walletOpen; saveUiPrefs();
+      applyWalletOpen(document.querySelector('#view-book .wallet'), ui.walletOpen);
+      break;
     case 'jpyx-add': openJpyExchangeModal(null); break;
     case 'jpyx-edit': openJpyExchangeModal(a.dataset.id); break;
     case 'jpyx-del': deleteJpyExchange(a.dataset.id); break;
