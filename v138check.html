@@ -95,7 +95,7 @@ async function boot(){
   await waitFor(() => D() && D().querySelector('#lockInput'), 12000, 'lock form');
   const inp = D().querySelector('#lockInput');
   inp.value = PW;
-  inp.dispatchEvent(new W().Event('input', { bubbles: true }));
+  inp.dispatchEvent(new (W().Event)('input', { bubbles: true }));
   D().querySelector('#lockForm button[type=submit]').click();
   await waitFor(() => days().length > 0, 20000, 'app render');
   await sleep(500);
@@ -149,7 +149,7 @@ async function run(){
   await sleep(250);
   await swipe(340, 560, 60, 560);
   check('시트 열린 상태 → 그대로', dayIdx() === 0, 'day ' + dayIdx());
-  D().dispatchEvent(new W().KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  D().dispatchEvent(new (W().KeyboardEvent)('keydown', { key: 'Escape', bubbles: true }));
   await waitFor(() => !sheetOpen(), 5000, 'sheet close');
 
   /* 다른 탭 */
@@ -298,7 +298,7 @@ async function run(){
   const r3 = kv()[2];
   r3.querySelector('.k').value = '좌석';
   r3.querySelector('.v').value = '12A';
-  r3.querySelector('.v').dispatchEvent(new W().Event('input', { bubbles: true }));
+  r3.querySelector('.v').dispatchEvent(new (W().Event)('input', { bubbles: true }));
   up(2).click(); await sleep(200);
   up(1).click(); await sleep(250);
   check('새 줄을 두 번 ↑ → 맨 위로', JSON.stringify(kvVals()) === JSON.stringify([['좌석', '12A'], ['예약번호', 'A-111'], ['인원', '2명']]), JSON.stringify(kvVals()));
