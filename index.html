@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="여행 계획" />
 <meta name="application-name" content="여행 계획" />
-<meta name="description" content="여러 여행의 일정·예약·지출·체크리스트를 한 곳에서 관리하는 나만의 여행 플래너" />
+<meta name="description" content="여러 여행의 일정·상세 내역·체크리스트를 한 곳에서 관리하는 나만의 여행 플래너" />
 <title>나만의 여행 플래너</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <style>
@@ -430,7 +430,7 @@
   .sub-list li .amt b{white-space:nowrap}
   .sub-list li .amt i{font-style:normal;font-size:11.2px;font-weight:700;color:#8B9AB0;white-space:nowrap}
   .sub-list li.total{border-top:1px solid #EAF1FB;margin-top:4px;padding-top:6px;font-weight:800;color:var(--ink)}
-  /* ---------- 예약·지출: 슬림 1줄 + 펼치기 ---------- */
+  /* ---------- 상세 내역: 슬림 1줄 + 펼치기 ---------- */
   .secbadge{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;font-size:9.9px;font-weight:800;color:#1D4ED8;
     background:rgba(232,241,255,.9);border:1px solid rgba(191,215,255,.9);padding:2.5px 6px;border-radius:999px;letter-spacing:0}
   .secbadge svg{width:9px;height:9px;stroke:currentColor;stroke-width:2.4;fill:none}
@@ -904,7 +904,7 @@ var TRIP_ENC = {"salt": "VgVhxjzN56k9ke/B/MIFuw==", "iv": "Jrd7jZ95ufgyXtoG", "c
     <section class="view" id="view-fx"></section>
     <section class="view" id="view-check"></section>
   </main>
-  <div class="footnote">✈️ 일정 · 예약·지출 · 체크리스트는 여행마다, 환전 내역은 모든 여행에서 함께 관리해요</div>
+  <div class="footnote">✈️ 일정 · 상세 내역 · 체크리스트는 여행마다, 환전 내역은 모든 여행에서 함께 관리해요</div>
 </div>
 
 <nav>
@@ -914,7 +914,7 @@ var TRIP_ENC = {"salt": "VgVhxjzN56k9ke/B/MIFuw==", "iv": "Jrd7jZ95ufgyXtoG", "c
   </button>
   <button data-act="tab" data-tab="book">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4Z"/><path d="M13 5v14" stroke-dasharray="2 3"/></svg>
-    예약·지출
+    상세 내역
   </button>
   <button data-act="tab" data-tab="fx">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2.6" y="6.4" width="18.8" height="11.2" rx="2.2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.4v5.2M18 9.4v5.2"/></svg>
@@ -958,6 +958,8 @@ var ICONS = {
   sight: ic('<path d="M4 8.4h2.6L8 5.9h8l1.4 2.5H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.4a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.4"/>'),
   fx:    ic('<rect x="2.6" y="6.4" width="18.8" height="11.2" rx="2.2"/><path d="M9.6 9.4 12 11.8l2.4-2.4"/><path d="M12 11.8v4.4"/><path d="M9.9 13.6h4.2"/>'),
   med:   ic('<path d="M10.4 4.6a4.5 4.5 0 0 1 6.4 6.4l-6 6a4.5 4.5 0 0 1-6.4-6.4Z"/><path d="m8.1 7 6.9 6.9"/>'),
+  ins:   ic('<path d="M12 3.2 5.6 5.8v5.6c0 4.1 2.7 7.1 6.4 8.4 3.7-1.3 6.4-4.3 6.4-8.4V5.8Z"/><path d="m9.2 11.4 2 2 3.6-3.8"/>'),
+  esim:  ic('<path d="M8.1 3.4h6.1l4 4V19a1.6 1.6 0 0 1-1.6 1.6H8.1A1.6 1.6 0 0 1 6.5 19V5A1.6 1.6 0 0 1 8.1 3.4Z"/><path d="M10.1 3.4v4h4.4"/><path d="M9.4 12.6h5.2M9.4 16h3.4"/>'),
   shop:  ic('<path d="M5.5 8.3h13l1 11.1a1.7 1.7 0 0 1-1.7 1.8H6.2a1.7 1.7 0 0 1-1.7-1.8Z"/><path d="M9.2 8.3V6.5a2.8 2.8 0 0 1 5.6 0v1.8"/>'),
   bar:   ic('<path d="M6 9h8.2v7.4a3.4 3.4 0 0 1-3.4 3.4H9.4A3.4 3.4 0 0 1 6 16.4V9Z"/><path d="M14.2 11h1a2.5 2.5 0 0 1 0 5h-1"/><path d="M6 9c0-1.7 1.3-3 3-3h2.2c1.7 0 3 1.3 3 3"/>'),
   etc:   ic('<circle cx="6.2" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="17.8" cy="12" r="1.4" fill="currentColor" stroke="none"/>')
@@ -974,18 +976,21 @@ var CATS = {
   bus:   {label:'버스',      color:'#0F766E', bg:'#E0F2F0', icon:ICONS.bus},
   walk:  {label:'도보',      color:'#6E8B3D', bg:'#EFF3DE', icon:ICONS.walk},
   sight: {label:'관광·체험', color:'#6D5BD0', bg:'#F0EDFC', icon:ICONS.sight},
+  ins:   {label:'여행자 보험', color:'#0E7490', bg:'#E1F2F6', icon:ICONS.ins},
+  esim:  {label:'eSIM',     color:'#0369A1', bg:'#E4F0FB', icon:ICONS.esim},
   fx:    {label:'환전',      color:'#0E9F6E', bg:'#E3F8EE', icon:ICONS.fx},
   med:   {label:'병원·의약품', color:'#DB2777', bg:'#FDE8F2', icon:ICONS.med},
   shop:  {label:'쇼핑',      color:'#C026D3', bg:'#FAE8FC', icon:ICONS.shop},
   etc:   {label:'기타',      color:'#64748B', bg:'#EEF2F8', icon:ICONS.etc}
 };
-var CAT_ORDER = ['food','cafe','bar','stay','plane','boat','subway','taxi','bus','walk','sight','fx','med','shop','etc'];
-/* 예약·지출 탭에서 묶어 보여 줄 카테고리 그룹 (표시 순서) */
+var CAT_ORDER = ['food','cafe','bar','stay','plane','boat','subway','taxi','bus','walk','sight','ins','esim','fx','med','shop','etc'];
+/* 상세 내역 탭에서 묶어 보여 줄 카테고리 그룹 (표시 순서) */
 var BOOK_GROUPS = [
   { key:'stay', label:'숙박',        color:'#3E8256', icon:ICONS.stay,  cats:['stay'] },
   { key:'move', label:'교통',        color:'#2563EB', icon:ICONS.plane, cats:['plane','boat','bus','subway','taxi','walk'] },
   { key:'eat',  label:'식사·카페',   color:'#E2553F', icon:ICONS.food,  cats:['food','cafe','bar'] },
   { key:'see',  label:'체험·관광',   color:'#6D5BD0', icon:ICONS.sight, cats:['sight'] },
+  { key:'ins',  label:'보험·eSIM',   color:'#0E7490', icon:ICONS.ins,   cats:['ins','esim'] },
   { key:'shop', label:'쇼핑',        color:'#C026D3', icon:ICONS.shop,  cats:['shop'] },
   { key:'etc',  label:'환전·기타',   color:'#64748B', icon:ICONS.etc,   cats:['fx','med','etc'] }
 ];
@@ -1727,7 +1732,7 @@ function bookingSubTxt(b){
   var fullFx = fxRateTxt(sum, cur, rate);
   return fullFx ? sub + ' · ' + fullFx : sub;
 }
-/* ----- 예약·지출: 슬림 1줄 목록 + 터치 펼치기 (시안 3) ----- */
+/* ----- 상세 내역: 슬림 1줄 목록 + 터치 펼치기 (시안 3) ----- */
 function mdFromYmd(s){
   var m = String(s == null ? '' : s).match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
   return m ? pad2(+m[2]) + '.' + pad2(+m[3]) : '';
@@ -1766,6 +1771,15 @@ function bookInfoCells(b){
     var subTxt = bookingSubTxt(b);
     if (subTxt) cells.push({ k:'외화 결제', v: subTxt });
   }
+  var spanCfg = spanCfgOf(b.cat);
+  var span = spanCfg ? spanInfoOf(b, spanCfg) : null;
+  if (span){
+    if (spanCfg.kind === 'stay'){
+      if (span.inTxt) cells.push({ k:'체크인', v: span.inTxt });
+      if (span.outTxt) cells.push({ k:'체크아웃', v: span.outTxt });
+    }
+    if (span.rangeTxt) cells.push({ k: spanCfg.cell, v: span.rangeTxt, wide: span.rangeTxt.length > 16 });
+  }
   var rows = (b.rows || []);
   var used = {}, ci = -1, co = -1;
   rows.forEach(function(r, i){
@@ -1773,7 +1787,7 @@ function bookInfoCells(b){
     if (/^체크인$/.test(k)) ci = i;
     if (/^체크아웃$/.test(k)) co = i;
   });
-  if (ci >= 0 && co >= 0){
+  if (!span && ci >= 0 && co >= 0){
     used[ci] = used[co] = 1;
     var ciTxt = String(rows[ci].v || '') + ' → ' + String(rows[co].v || '');
     cells.push({ k:'체크인 · 체크아웃', v: ciTxt, wide: ciTxt.length > 20 });
@@ -1783,6 +1797,7 @@ function bookInfoCells(b){
     var k = String(r.k || '').trim();
     var v = String(r.v || '').trim();
     if (!k && !v) return;
+    if (span && spanRowHidden(spanCfg, k, v)) return;   /* 위 기간·체크인 칸에서 이미 보여 줬어요 */
     var label = k;
     if (/^시간$/.test(k) && v.indexOf('→') >= 0) label = '출발 · 도착';
     cells.push({ k: label || '항목', v: v, copy: !!r.copy, wide: v.length > 20 || /^참조$/.test(k) });
@@ -1931,7 +1946,7 @@ function fxPresent(){
   Object.keys(have).forEach(function(c){ out.push(c); });
   return out;
 }
-/* 여행 예약·지출 탭에 그 통화로 직접 기록한 지출 — 모든 여행을 합쳐요 */
+/* 여행 상세 내역 탭에 그 통화로 직접 기록한 지출 — 모든 여행을 합쳐요 */
 function tripFxRows(code){
   var out = [];
   var trips = (db && Array.isArray(db.trips)) ? db.trips : [];
@@ -2177,7 +2192,7 @@ function fxActBtns(curDefault){
         (fxIsCur(curDefault) ? ' data-cur="' + esc(curDefault) + '"' : '') + '>− 사용 기록</button>' +
     '</div>';
 }
-/* 예약·지출 탭에서 해당 통화로 적은 지출을 모든 여행에서 모아 보여 줘요 */
+/* 상세 내역 탭에서 해당 통화로 적은 지출을 모든 여행에서 모아 보여 줘요 */
 function fxAutoHtml(codes, showCur){
   var byCur = {}, order = [];
   codes.forEach(function(c){
@@ -2213,7 +2228,7 @@ function fxAutoHtml(codes, showCur){
   return '<details class="fxauto"' + (showCur ? ' open' : '') + '>' +
       '<summary><span>여행 지출 자동 합산</span><b>' + sumTxt + '</b></summary>' +
       '<div class="fxautobody">' + body + '</div>' +
-      '<div class="fxautohint">예약·지출 탭에서 외화로 적은 지출을 <b>모든 여행에서</b> 모아 자동으로 빠져요. 줄을 누르면 그 내역을 열어요.</div>' +
+      '<div class="fxautohint">상세 내역 탭에서 외화로 적은 지출을 <b>모든 여행에서</b> 모아 자동으로 빠져요. 줄을 누르면 그 내역을 열어요.</div>' +
     '</details>';
 }
 function renderFx(){
@@ -2284,8 +2299,8 @@ function renderFx(){
   }
   html += '<p class="note">· 환전·사용 내역은 여행과 상관없이 <b>모든 여행에서 함께</b> 써요. 여행을 바꾸거나 새로 만들어도 그대로 남아요.<br>' +
     '· <b>내 평균 환율</b>은 원화를 적은 환전 건들의 <b>총 원화 ÷ 총 외화</b> 가중 평균이에요.<br>' +
-    '· <b>사용한 외화</b>에는 직접 적은 <b>− 사용 기록</b>과 <b>모든 여행의 예약·지출</b>에 그 통화로 적은 지출이 자동으로 합산돼요.<br>' +
-    '· 엔화 지출은 <b>예약·지출 탭의 엔화 지갑</b>에도 함께 빠져요.</p>';
+    '· <b>사용한 외화</b>에는 직접 적은 <b>− 사용 기록</b>과 <b>모든 여행의 상세 내역</b>에 그 통화로 적은 지출이 자동으로 합산돼요.<br>' +
+    '· 엔화 지출은 <b>상세 내역 탭의 엔화 지갑</b>에도 함께 빠져요.</p>';
   return html;
 }
 
@@ -2336,7 +2351,7 @@ function renderBook(trip){
   /* 엔화 지갑 — 총 경비 바로 아래에 컴팩트하게 */
   html += walletHtml(trip);
 
-  html += '<h2 class="sec">예약·지출 ' + n + '건' +
+  html += '<h2 class="sec">상세 내역 ' + n + '건' +
     (n ? '<span class="secbadge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>눌러서 펼치기</span>' : '') +
     '<button class="mini" data-act="book-add">＋ 내역 추가</button></h2>';
 
@@ -2619,7 +2634,7 @@ function deleteTrip(id){
   if (db.trips.length <= 1){ appAlert('여행이 하나뿐이면 삭제할 수 없어요.'); return; }
   var t = db.trips.filter(function(x){ return x.id === id; })[0];
   if (!t) return;
-  appConfirm('"' + t.title + '" 여행을 삭제할까요?\n일정·예약·비용·체크리스트가 모두 사라져요.', '삭제', true).then(function(ok){
+  appConfirm('"' + t.title + '" 여행을 삭제할까요?\n일정·상세 내역·체크리스트가 모두 사라져요.', '삭제', true).then(function(ok){
     if (!ok) return;
     db.trips = db.trips.filter(function(x){ return x.id !== id; });
     if (db.currentId === id) db.currentId = db.trips[0].id;
@@ -3096,6 +3111,184 @@ function syncWhenRows(rows, date, time, endTime){
   }
   return rows;
 }
+/* --- 숙소·여행자 보험·eSIM: 기간(날짜 두 개) 입력 --- */
+var SPAN_CATS = {
+  stay: { kind:'stay', field:'stay', label:'숙박 기간', unit:'박', cell:'숙박 기간', rowKey:'숙박', rowRe:'^(숙박|숙박\\s?기간)$',
+          inLabel:'체크인 날짜', outLabel:'체크아웃 날짜' },
+  ins:  { kind:'ins', field:'ins', label:'가입 기간', unit:'일', cell:'가입 기간', rowKey:'가입 기간', rowRe:'^(가입\\s?기간|보험\\s?기간|가입일|보험)$',
+          inLabel:'가입 시작일', outLabel:'가입 종료일' },
+  esim: { kind:'esim', field:'esim', label:'사용 기간', unit:'일', cell:'사용 기간', rowKey:'사용 기간', rowRe:'^(사용\\s?기간|e\\s?-?sim\\s?기간|esim\\s?기간)$',
+          inLabel:'사용 시작일', outLabel:'사용 종료일' }
+};
+function spanCfgOf(cat){ return SPAN_CATS[cat] || null; }
+function tripYear(){
+  var t = null;
+  try { t = cur(); } catch (e) {}
+  var y = (t && t.start) ? parseInt(String(t.start).slice(0, 4), 10) : 0;
+  return y || new Date().getFullYear();
+}
+/* 두 날짜(YYYY-MM-DD)의 차이 — 숙박은 박 수, 보험·eSIM은 일 수로 세요 */
+function spanDiff(iso1, iso2){
+  if (!iso1 || !iso2) return 0;
+  var a = Date.parse(iso1 + 'T00:00:00Z'), z = Date.parse(iso2 + 'T00:00:00Z');
+  if (isNaN(a) || isNaN(z)) return 0;
+  return Math.round((z - a) / 86400000);
+}
+function spanCount(iso1, iso2, cfg){
+  var d = spanDiff(iso1, iso2);
+  if (d < 0) return 0;
+  return (cfg && cfg.kind === 'stay') ? d : d + 1;
+}
+function mdDiffCount(m1, d1, m2, d2, cfg){
+  var a = Date.UTC(2000, m1 - 1, d1), z = Date.UTC(2000, m2 - 1, d2);
+  if (z < a) z = Date.UTC(2001, m2 - 1, d2);
+  var d = Math.round((z - a) / 86400000);
+  if (d < 0) return 0;
+  return (cfg && cfg.kind === 'stay') ? d : d + 1;
+}
+/* '월.일' 형태를 연도까지 붙여요 (여행 시작 연도 기준, 앞 날짜보다 빠르면 다음 해) */
+function isoOfMd(md, afterIso){
+  var m = String(md || '').match(/^(\d{1,2})\.(\d{1,2})$/);
+  if (!m) return '';
+  var y = afterIso ? parseInt(afterIso.slice(0, 4), 10) : tripYear();
+  var iso = y + '-' + pad2(+m[1]) + '-' + pad2(+m[2]);
+  if (afterIso && iso < afterIso) iso = (y + 1) + '-' + pad2(+m[1]) + '-' + pad2(+m[2]);
+  return iso;
+}
+/* 숙소·보험·eSIM 카드의 기간 정보를 카드(b)에서 뽑아요 (저장값 → 상세 항목 순서) */
+function spanInfoOf(b, cfg){
+  if (!b || !cfg) return null;
+  var rows = b.rows || [];
+  var fromIso = String(b[cfg.field + 'From'] || ''), toIso = String(b[cfg.field + 'To'] || '');
+  if (!fromIso && b.date) fromIso = String(b.date);
+  var fromMd = mdFromYmd(fromIso), toMd = mdFromYmd(toIso);
+  var count = 0;
+  if (fromIso && toIso) count = spanCount(fromIso, toIso, cfg);
+  var inTime = cfg.kind === 'stay' ? String(b.time || '') : '';
+  var outTime = cfg.kind === 'stay' ? String(b.endTime || '') : '';
+  var spanRe = new RegExp(cfg.rowRe);
+  rows.forEach(function(r){
+    var k = String(r.k || '').trim(), v = String(r.v || '').trim();
+    if (spanRe.test(k)){
+      var m = v.match(/(\d{1,2})[.\-\/](\d{1,2})\s*(?:[~\-\u2013\u2192]|부터|에서)\s*(\d{1,2})[.\-\/](\d{1,2})/);
+      if (m){
+        if (!fromMd) fromMd = pad2(+m[1]) + '.' + pad2(+m[2]);
+        if (!toMd) toMd = pad2(+m[3]) + '.' + pad2(+m[4]);
+        if (!count) count = mdDiffCount(+m[1], +m[2], +m[3], +m[4], cfg);
+      } else if (!fromMd){
+        var one = parseRowDate(v);
+        fromMd = one ? mdFromYmd(one) : looseMd(v);
+      }
+    }
+    if (cfg.kind !== 'stay') return;
+    var times = v.match(/\d{1,2}:\d{2}/g) || [];
+    if (!times.length) return;
+    if (/^체크인$/.test(k)){
+      if (!inTime) inTime = times[0];
+      if (!fromMd) fromMd = looseMd(v);
+    } else if (/^체크아웃$/.test(k)){
+      if (!outTime) outTime = times[0];
+      if (!toMd) toMd = looseMd(v);
+    } else if (/^(시간|입장)$/.test(k)){
+      if (!inTime) inTime = times[0];
+      if (!outTime && times[1]) outTime = times[1];
+    }
+  });
+  if (!fromMd && !toMd) return null;
+  var rangeTxt = '';
+  if (fromMd && toMd) rangeTxt = fromMd + ' ~ ' + toMd + (count > 0 ? ' (' + count + cfg.unit + ')' : '');
+  else rangeTxt = fromMd || toMd;
+  return {
+    fromMd: fromMd, toMd: toMd, count: count, rangeTxt: rangeTxt,
+    inTime: inTime, outTime: outTime,
+    inTxt: [fromMd, inTime].filter(Boolean).join(' '),
+    outTxt: [toMd, outTime].filter(Boolean).join(' ')
+  };
+}
+/* 숙소 카드에 예전부터 있던 '체크인'·'체크아웃' 줄의 시각만 새 값으로 바꿔요 (시간 줄 중복 방지) */
+function syncStayTimes(rows, time, endTime){
+  function upd(name, val){
+    if (!val) return false;
+    for (var i = 0; i < rows.length; i++){
+      if (String(rows[i].k || '').trim() !== name) continue;
+      var v = String(rows[i].v || '');
+      if (/\d{1,2}:\d{2}/.test(v)) rows[i].v = v.replace(/\d{1,2}:\d{2}/, val);
+      else rows[i].v = v ? (v + ' ' + val) : val;
+      return true;
+    }
+    return false;
+  }
+  var used = false;
+  if (upd('체크인', time)) used = true;
+  if (upd('체크아웃', endTime)) used = true;
+  return used;
+}
+/* 기간 줄('숙박'·'가입 기간' 등)을 상세 항목(rows)에도 남겨 둬요 — 예전 화면·다른 기기에서도 보이게 */
+function syncSpanRows(rows, cfg, from, to){
+  if (!cfg || !from || !to) return rows;
+  var count = spanCount(from, to, cfg);
+  if (spanDiff(from, to) < 0) return rows;
+  var txt = mdFromYmd(from) + ' ~ ' + mdFromYmd(to) + (count > 0 ? ' (' + count + cfg.unit + ')' : '');
+  var spanRe = new RegExp(cfg.rowRe), hit = null;
+  rows.forEach(function(r){ if (!hit && spanRe.test(String(r.k || '').trim())) hit = r; });
+  if (hit) hit.v = txt;
+  else rows.push({ k: cfg.rowKey, v: txt });
+  return rows;
+}
+/* 기간 칸에서 이미 보여 준 상세 항목 줄은 카드에서 다시 그리지 않아요 */
+function spanRowHidden(cfg, k, v){
+  if (new RegExp(cfg.rowRe).test(k)) return true;
+  if (cfg.kind === 'stay'){
+    if (/^(체크인|체크아웃)$/.test(k)) return true;
+    if (/^(날짜|일자)$/.test(k)) return true;
+    if (/^(시간|입장)$/.test(k) && /\d{1,2}:\d{2}/.test(v)) return true;
+    return false;
+  }
+  return /^(날짜|일자|시간|입장)$/.test(k);
+}
+/* 상세 내역 모달: 카테고리에 따라 날짜·기간·시간 칸을 바꿔요 */
+function updateWhenUI(){
+  var cat = $('#b_cat') ? ($('#b_cat').value || 'etc') : 'etc';
+  var cfg = spanCfgOf(cat);
+  var isStay = !!cfg && cfg.kind === 'stay';
+  var dRow = $('#b_date_row'), sRow = $('#b_span_row');
+  if (dRow) dRow.style.display = cfg ? 'none' : '';
+  if (sRow) sRow.style.display = cfg ? '' : 'none';
+  if (cfg){
+    var lb = $('#b_span_label'); if (lb) lb.textContent = cfg.label;
+    var il = $('#b_span_from_label'); if (il) il.textContent = cfg.inLabel;
+    var ol = $('#b_span_to_label'); if (ol) ol.textContent = cfg.outLabel;
+  }
+  var tRow = $('#b_time_row');
+  if (tRow) tRow.style.display = isStay ? '' : (cfg ? 'none' : '');
+  var tl = $('#b_time_label'), el = $('#b_end_label');
+  if (tl) tl.textContent = isStay ? '체크인 시간' : '출발 시간';
+  if (el) el.textContent = isStay ? '체크아웃 시간 (선택)' : '도착 시간 (선택)';
+  var d = $('#b_date'), sf = $('#b_span_from');
+  if (d && sf){
+    if (cfg && sf.value) d.value = sf.value;
+    else if (!cfg && d.value && !sf.value) sf.value = d.value;
+  }
+  updateSpanHint();
+}
+function updateSpanHint(){
+  var box = $('#b_span_hint');
+  if (!box) return;
+  var cfg = spanCfgOf($('#b_cat') ? $('#b_cat').value : 'etc');
+  if (!cfg){ box.textContent = ''; return; }
+  var from = $('#b_span_from') ? $('#b_span_from').value : '';
+  var to = $('#b_span_to') ? $('#b_span_to').value : '';
+  if (!from || !to){
+    box.innerHTML = cfg.inLabel + '·' + cfg.outLabel + '를 고르면 ' + cfg.label + '이 자동으로 계산돼요.';
+    return;
+  }
+  if (spanDiff(from, to) < 0){
+    box.innerHTML = '<b>' + cfg.outLabel + '가 ' + cfg.inLabel + '보다 빨라요.</b> 다시 골라 주세요.';
+    return;
+  }
+  var count = spanCount(from, to, cfg);
+  box.innerHTML = '<b>' + mdFromYmd(from) + ' ~ ' + mdFromYmd(to) + '</b>' + (count > 0 ? ' (' + count + cfg.unit + ')' : '');
+}
 /* 비용 상세 내역 — 예약 카드의 항목별 금액·외화 (b.parts) */
 function bookingParts(b){
   if (b && b.parts && b.parts.length){
@@ -3205,6 +3398,19 @@ function openBookModal(id){
   var selCur = (b && isFxItem(b)) ? b.cur : 'KRW';
   var priceVal0 = b ? (selCur !== 'KRW' ? (bookingFxAmt(b) ? won(String(bookingFxAmt(b))) : '') : (num(b.price) ? won(num(b.price)) : '')) : '';
   var rows = (b && b.rows && b.rows.length) ? b.rows : [{ k:'', v:'' }];
+  /* 숙소·보험·eSIM은 날짜 두 개(기간)로 적어요 — 저장값이 없으면 예전 상세 항목에서 되살려요 */
+  var spanCfg0 = spanCfgOf(selCat);
+  var spanFrom0 = '', spanTo0 = '';
+  if (spanCfg0){
+    var sp0 = spanInfoOf(b || {}, spanCfg0);
+    spanFrom0 = (b && b[spanCfg0.field + 'From']) ? String(b[spanCfg0.field + 'From']) : (sp0 ? isoOfMd(sp0.fromMd) : '');
+    spanTo0 = (b && b[spanCfg0.field + 'To']) ? String(b[spanCfg0.field + 'To']) : (sp0 && spanFrom0 ? isoOfMd(sp0.toMd, spanFrom0) : '');
+    /* 예전 카드의 '체크인'·'체크아웃' 줄에서 시간을 되살려요 */
+    if (sp0 && spanCfg0.kind === 'stay'){
+      if (!when.time && sp0.inTime) when.time = sp0.inTime;
+      if (!when.endTime && sp0.outTime) when.endTime = sp0.outTime;
+    }
+  }
   var curChips = curChip('KRW', '원화 (₩)', selCur === 'KRW') +
     FX_CURS.map(function(c){ return curChip(c.code, fxSym(c.code) + ' ' + esc(c.unit), selCur === c.code); }).join('');
   function curLabel(code){ return code === 'KRW' ? '금액 (원)' : '금액 (' + fxUnit(code) + ')'; }
@@ -3212,20 +3418,26 @@ function openBookModal(id){
   function curHint(code){ return code === 'KRW'
     ? '원화 총 경비에 더해져요. 환전 잔액에서는 빠지지 않아요.'
     : fxName(code) + ' 환전 잔액에서만 빠지고 <b>원화 총 경비에는 더해지지 않아요</b>.'; }
-  setSheet(sheetHead(b ? '예약·지출 수정' : '예약·지출 추가') +
+  setSheet(sheetHead(b ? '상세 내역 수정' : '상세 내역 추가') +
     '<form id="bookForm">' +
       '<label class="fl" for="b_title">이름</label>' +
       '<input id="b_title" class="in" placeholder="예: 비행기" value="' + esc(b ? b.title : '') + '" maxlength="80">' +
       '<label class="fl">카테고리</label>' +
       '<div class="chips cats" id="b_cats">' + chips + '</div>' +
       '<input type="hidden" id="b_cat" value="' + selCat + '">' +
-      '<label class="fl" for="b_vendor">업체·구매처 (선택)</label>' +
-      '<input id="b_vendor" class="in" placeholder="예: 대한항공" value="' + esc(b ? (b.vendor || '') : '') + '" maxlength="60">' +
-      '<label class="fl" for="b_date">날짜</label>' +
-      '<input id="b_date" class="in" type="date" value="' + esc(when.date) + '">' +
-      '<div class="two">' +
-        '<div><label class="fl" for="b_time">출발 시간</label><input id="b_time" class="in" type="time" value="' + esc(when.time) + '"></div>' +
-        '<div><label class="fl" for="b_end_time">도착 시간 (선택)</label><input id="b_end_time" class="in" type="time" value="' + esc(when.endTime) + '"></div>' +
+      '<div id="b_date_row"><label class="fl" for="b_date">날짜</label>' +
+        '<input id="b_date" class="in" type="date" value="' + esc(when.date) + '"></div>' +
+      '<div id="b_span_row" style="display:none">' +
+        '<label class="fl" id="b_span_label">숙박 기간</label>' +
+        '<div class="two">' +
+          '<div><label class="fl" for="b_span_from" id="b_span_from_label">체크인 날짜</label><input id="b_span_from" class="in" type="date" value="' + esc(spanFrom0) + '"></div>' +
+          '<div><label class="fl" for="b_span_to" id="b_span_to_label">체크아웃 날짜</label><input id="b_span_to" class="in" type="date" value="' + esc(spanTo0) + '"></div>' +
+        '</div>' +
+        '<div class="hint" id="b_span_hint" style="margin-top:5px"></div>' +
+      '</div>' +
+      '<div class="two" id="b_time_row">' +
+        '<div><label class="fl" for="b_time" id="b_time_label">출발 시간</label><input id="b_time" class="in" type="time" value="' + esc(when.time) + '"></div>' +
+        '<div><label class="fl" for="b_end_time" id="b_end_label">도착 시간 (선택)</label><input id="b_end_time" class="in" type="time" value="' + esc(when.endTime) + '"></div>' +
       '</div>' +
       '<label class="fl">결제 통화</label>' +
       '<div class="chips" id="b_curs">' + curChips + '</div>' +
@@ -3238,19 +3450,10 @@ function openBookModal(id){
       '<button type="button" class="kvadd" style="margin-top:6px" data-act="costrow-add">＋ 내역 추가</button>' +
       '<div class="costfoot"><span>내역 합계 <b id="b_cost_sum">—</b></span>' +
         '<button type="button" class="mini" data-act="cost-sum">금액에 반영</button></div>' +
-      '<div class="hint" style="margin-top:4px">비용 상세 내역의 엔화 금액은 참고용이에요. 엔화 지갑에서 빼려면 결제 통화를 <b>엔화(¥)</b>로 고르거나 예약·지출의 <b>＋ 현지 엔화 지출 추가</b>로 넣어 주세요.</div>' +
+      '<div class="hint" style="margin-top:4px">비용 상세 내역의 엔화 금액은 참고용이에요. 엔화 지갑에서 빼려면 결제 통화를 <b>엔화(¥)</b>로 고르거나 상세 내역의 <b>＋ 현지 엔화 지출 추가</b>로 넣어 주세요.</div>' +
       '<label class="fl">상세 항목</label>' +
       '<div id="kvRows">' + rows.map(function(r){ return kvRowHtml(r.k || '', r.v || ''); }).join('') + '</div>' +
       '<button type="button" class="kvadd" data-act="kv-add">＋ 항목 추가</button>' +
-      '<label class="fl" for="b_cancel">취소·주의 문구 (선택)</label>' +
-      '<input id="b_cancel" class="in" placeholder="예: 2026-12-15까지 무료 취소" value="' + esc(b ? (b.cancel || '') : '') + '" maxlength="90">' +
-      '<label class="fl">문구 강조</label>' +
-      '<div class="chips" id="b_kinds">' +
-        kindChip('ok', '보통', b && b.kind === 'ok') +
-        kindChip('warn', '주의', b && b.kind === 'warn') +
-        kindChip('muted', '정보', !b || b.kind === 'muted') +
-      '</div>' +
-      '<input type="hidden" id="b_kind" value="' + (b ? (b.kind || 'muted') : 'muted') + '">' +
       '<details class="adv"' + (b && b.link && b.link.url ? ' open' : '') + '><summary>🔗 링크 연결 (선택)</summary><div class="advbody">' +
         '<input id="b_link_label" class="in" placeholder="링크 이름" value="' + esc(b && b.link ? (b.link.label || '') : '') + '" maxlength="30">' +
         '<input id="b_link_url" class="in" style="margin-top:6px" placeholder="https://" value="' + esc(b && b.link ? (b.link.url || '') : '') + '">' +
@@ -3262,6 +3465,7 @@ function openBookModal(id){
       '</div>' +
     '</form>');
   $('#sheet').classList.add('wide');
+  updateWhenUI();
   /* 금액(원)이 내역 합계와 같거나 비어 있으면 내역 합계를 따라가도록 (엔화 항목은 직접 적어요) */
   var sum0 = costPartsSum(readCostParts());
   var cur0 = num($('#b_price') ? $('#b_price').value : '');
@@ -3269,10 +3473,6 @@ function openBookModal(id){
   updateCostSum();
 }
 
-function kindChip(k, label, on){
-  return '<button type="button" class="chip' + (on?' on':'') + '" data-act="pick-kind" data-kind="' + k + '"' +
-    ' style="' + (on ? 'border-color:var(--accent);color:var(--accent);background:var(--accent-soft)' : '') + '">' + label + '</button>';
-}
 function curChip(k, label, on){
   return '<button type="button" class="chip' + (on?' on':'') + '" data-act="pick-book-cur" data-cur="' + k + '"' +
     ' style="' + (on ? 'border-color:var(--accent);color:var(--accent);background:var(--accent-soft)' : '') + '">' + label + '</button>';
@@ -3297,10 +3497,18 @@ function saveBooking(){
     var copy = !!(old && old.rows && old.rows[i] && old.rows[i].copy && old.rows[i].v === v);
     rows.push(copy ? { k:k, v:v, copy:true } : { k:k, v:v });
   }
-  var date = $('#b_date') ? $('#b_date').value : '';
-  var time = $('#b_time') ? $('#b_time').value : '';
-  var endTime = $('#b_end_time') ? $('#b_end_time').value : '';
-  rows = syncWhenRows(rows, date, time, endTime);
+  var catVal = $('#b_cat') ? ($('#b_cat').value || 'etc') : 'etc';
+  var spanCfg = spanCfgOf(catVal);
+  var spanFrom = (spanCfg && $('#b_span_from')) ? $('#b_span_from').value : '';
+  var spanTo = (spanCfg && $('#b_span_to')) ? $('#b_span_to').value : '';
+  var hideTime = !!spanCfg && spanCfg.kind !== 'stay';
+  var date = spanCfg ? spanFrom : ($('#b_date') ? $('#b_date').value : '');
+  var time = (!hideTime && $('#b_time')) ? $('#b_time').value : '';
+  var endTime = (!hideTime && $('#b_end_time')) ? $('#b_end_time').value : '';
+  var stayRowsDone = false;
+  if (time || endTime) stayRowsDone = syncStayTimes(rows, time, endTime);
+  rows = syncWhenRows(rows, spanCfg ? '' : date, stayRowsDone ? '' : time, stayRowsDone ? '' : endTime);
+  if (spanCfg) rows = syncSpanRows(rows, spanCfg, spanFrom, spanTo);
 
   var parts = readCostParts();
   var curEl = $('#b_cur');
@@ -3344,8 +3552,7 @@ function saveBooking(){
   var linkUrl = $('#b_link_url').value.trim();
   var data = {
     title: title,
-    cat: $('#b_cat').value || 'etc',
-    vendor: $('#b_vendor').value.trim(),
+    cat: catVal,
     price: priceVal,
     unit: curSel === 'KRW' ? '원' : fxUnit(curSel),
     cur: curSel,
@@ -3356,10 +3563,18 @@ function saveBooking(){
     fx: fxParts.length ? { amount: fxParts[0].amount, cur: fxParts[0].cur, rate: fxParts[0].rate || '' } : null,
     parts: parts,
     rows: rows,
-    cancel: $('#b_cancel').value.trim(),
-    kind: $('#b_kind').value || 'muted',
     link: linkUrl ? { label: $('#b_link_label').value.trim() || '링크', url: linkUrl } : null
   };
+  /* 숙소·보험·eSIM 기간 날짜 (해당 카테고리만 저장하고, 다른 카테고리로 바꾸면 지워요) */
+  ['stay','ins','esim'].forEach(function(k){
+    if (spanCfg && spanCfg.kind === k){
+      data[k + 'From'] = spanFrom;
+      data[k + 'To'] = spanTo;
+    } else if (old){
+      delete old[k + 'From'];
+      delete old[k + 'To'];
+    }
+  });
   /* 외화 항목은 그 통화의 환전 잔액에서만, 원화 항목은 원화 총 경비에서만 계산해요 */
   if (curSel !== 'KRW'){
     data.price = '';
@@ -3396,7 +3611,7 @@ function deleteBooking(id){
   var trip = cur();
   var b = trip.bookings.filter(function(x){ return x.id === id; })[0];
   if (!b) return;
-  appConfirm('"' + b.title + '" 예약을 삭제할까요?', '삭제', true).then(function(ok){
+  appConfirm('"' + b.title + '" 내역을 삭제할까요?', '삭제', true).then(function(ok){
     if (!ok) return;
     trip.bookings = trip.bookings.filter(function(x){ return x.id !== id; });
     if (ui.openBookId === id) ui.openBookId = null;
@@ -3703,7 +3918,7 @@ function openJpySpendModal(id){
   }).join('');
   setSheet(sheetHead(b ? '현지 엔화 지출 수정' : '현지 엔화 지출 추가') +
     '<form id="jpyspendForm">' +
-      '<p class="note" style="margin:0 0 2px">현지에서 엔화로 낸 돈을 적으면 남은 엔화에서 바로 빠져요. 예약·지출 목록에도 함께 보여요.</p>' +
+      '<p class="note" style="margin:0 0 2px">현지에서 엔화로 낸 돈을 적으면 남은 엔화에서 바로 빠져요. 상세 내역 목록에도 함께 보여요.</p>' +
       '<label class="fl" for="js_title">무엇에 썼나요</label>' +
       '<input id="js_title" class="in" placeholder="예: 라면 · 편의점 · 입장료" maxlength="60" value="' + esc(b ? b.title : '') + '">' +
       '<label class="fl" for="js_yen">엔화 금액 (엔)</label>' +
@@ -4167,7 +4382,6 @@ function handleAct(a){
     case 'map-on': turnMapOn(); break;
     case 'pick-book-cat': pickBookCat(a.dataset.cat); break;
     case 'pick-book-cur': pickBookCur(a.dataset.cur); break;
-    case 'pick-kind': pickKind(a.dataset.kind); break;
     case 'kv-add': {
       var box = $('#kvRows');
       if (box){ box.insertAdjacentHTML('beforeend', kvRowHtml('', '')); var ins = box.querySelectorAll('.k'); if (ins.length) ins[ins.length-1].focus(); }
@@ -4219,6 +4433,7 @@ function pickBookCat(k){
     chips[i].style.color = on ? c.color : '';
     chips[i].style.background = on ? c.bg : '';
   }
+  updateWhenUI();
 }
 function pickBookCur(k){
   var hidden = $('#b_cur');
@@ -4246,19 +4461,6 @@ function pickBookCur(k){
     ? '원화 총 경비에 더해져요. 환전 잔액에서는 빠지지 않아요.'
     : fxName(k) + ' 환전 잔액에서만 빠지고 <b>원화 총 경비에는 더해지지 않아요</b>.');
   updateCostSum();
-}
-function pickKind(k){
-  var hidden = $('#b_kind');
-  if (!hidden) return;
-  hidden.value = k;
-  var chips = document.querySelectorAll('#b_kinds .chip');
-  for (var i = 0; i < chips.length; i++){
-    var on = chips[i].dataset.kind === k;
-    chips[i].classList.toggle('on', on);
-    chips[i].style.borderColor = on ? 'var(--accent)' : '';
-    chips[i].style.color = on ? 'var(--accent)' : '';
-    chips[i].style.background = on ? 'var(--accent-soft)' : '';
-  }
 }
 
 function bindEvents(){
@@ -4298,6 +4500,11 @@ function bindEvents(){
     if (id === 'i_place') onPlaceInput();
     if (id === 'i_map_url'){ itemMapState.manual = e.target.value.trim() !== itemMapState.auto; renderMapBar(); }
     if (id === 'b_price') COST_AUTO.on = false;
+    if (id === 'b_span_from' || id === 'b_span_to'){
+      updateSpanHint();
+      if (id === 'b_span_from'){ var bdEl = $('#b_date'); if (bdEl) bdEl.value = e.target.value; }
+    }
+    if (id === 'b_date'){ var sfEl = $('#b_span_from'); if (sfEl) sfEl.value = e.target.value; }
     if (id === 'jx_yen' || id === 'jx_krw' || id === 'jx_rate') syncExchange(id);
     if (id === 'sx_amt') updateSpendPreview();
     if (e.target && e.target.closest && e.target.closest('#costRows')) updateCostSum();
