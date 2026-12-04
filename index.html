@@ -158,6 +158,16 @@
   .place{margin:2px 0 0;font-size:13px;color:var(--ink2);font-weight:600;word-break:keep-all;line-height:1.45}
   .memo{margin:7px 0 0;font-size:12.7px;color:var(--ink2);background:rgba(238,245,255,.72);border-radius:9px;padding:7px 10px;
     white-space:pre-line;word-break:keep-all;font-weight:500;line-height:1.58}
+  /* 일정 카드의 상세 항목 (상세 내역 카드와 같은 2열 표) */
+  .irows{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;margin:8px 0 0;padding:8px 10px;
+    background:rgba(246,250,255,.86);border:1px solid rgba(219,231,248,.9);border-radius:10px}
+  .icell{min-width:0}
+  .icell.wide{grid-column:1 / -1}
+  .icell .k{font-size:9.7px;font-weight:800;color:#96A6BC;letter-spacing:.02em;line-height:1.3}
+  .icell .v{font-size:12px;font-weight:800;color:#22304A;letter-spacing:-.02em;margin-top:1px;line-height:1.42;
+    overflow-wrap:anywhere;word-break:keep-all}
+  .row.is-done .irows{background:rgba(232,238,247,.66);border-color:rgba(214,224,240,.9)}
+  .row.is-done .icell .v{color:#7E8DA6}
   .card .side{display:flex;align-items:center;gap:4px;flex:0 0 auto;margin-top:-1px}
   .chk{width:25px;height:25px;border-radius:50%;border:1.6px solid #CBD9EE;background:#fff;cursor:pointer;
     display:grid;place-items:center;padding:0;transition:.16s}
@@ -1627,6 +1637,8 @@ function normalize(o){
         if (!it.id) it.id = uid('i');
         if (!CATS[it.cat]) it.cat = inferCat(it);          /* 옛 ‘이동’ → 비행기·버스 등 */
         if (!it.mapUrl && it.map) it.mapUrl = mapUrl(it.map);
+        /* 일정 상세 항목은 {k,v} 줄 배열 (없는 예전 일정은 그대로 둠) */
+        if (it.rows != null && !Array.isArray(it.rows)) delete it.rows;
         /* 첨부 티켓은 일정 객체 안에 그대로 담겨 localStorage·클라우드로 함께 저장돼요 */
         if (it.files && !Array.isArray(it.files)) it.files = [];
         if (Array.isArray(it.files)) it.files = it.files.filter(function(f){ return f && f.dataUrl; });
@@ -1687,10 +1699,30 @@ function timeHtml(it){
   return esc(it.t) + (it.end ? '<span class="tend">–' + esc(it.end) + '</span>' : '');
 }
 
+/* 일정의 상세 항목(rows) — 상세 내역 카드처럼 항목명 위·내용 아래 2열로 보여 줘요.
+   예전 일정에는 rows가 없으므로 빈 배열로 다룹니다(하위호환). */
+function itemRowsHtml(it){
+  var rows = (it && Array.isArray(it.rows)) ? it.rows : [];
+  var cells = [];
+  rows.forEach(function(r){
+    var k = String((r && r.k) || '').trim();
+    var v = String((r && r.v) || '').trim();
+    if (!k && !v) return;
+    cells.push('<div class="icell' + ((!k || v.length > 18 || /^참조$/.test(k)) ? ' wide' : '') + '">' +
+      (k ? '<div class="k">' + esc(k) + '</div>' : '') +
+      '<div class="v">' + esc(v) + '</div></div>');
+  });
+  if (!cells.length) return '';
+  return '<div class="irows">' + cells.join('') + '</div>';
+}
+
 function itemRowHtml(it, date, trip){
   var c = catOf(it.cat);
   if (!trip) trip = cur();
-  if (it.overnight){
+  /* 예전 ‘추가 옵션(숙박)’으로 한 줄 표시해 둔 일정은 그대로 한 줄로 보여 줘요.
+     다만 장소·메모·상세 항목·첨부·링크처럼 보여 줄 내용이 생기면 카드로 펼쳐서 숨기지 않아요. */
+  if (it.overnight && !it.place && !it.memo && !(it.rows && it.rows.length) &&
+      !(it.files && it.files.length) && !it.link && !(it.mapUrl || it.map)){
     return '<div class="night" style="--catc:' + c.color + '">' +
       '<span class="time">' + timeHtml(it) + '</span><span class="rail"></span>' +
       '<button class="nlabel" data-act="item-edit" data-id="' + it.id + '">🌙 ' + esc(it.title || '숙박') +
@@ -1731,6 +1763,7 @@ function itemRowHtml(it, date, trip){
           '<button class="iconact" data-act="item-edit" data-id="' + it.id + '" aria-label="일정 수정">✎</button>' +
         '</div>' +
       '</div>' +
+      itemRowsHtml(it) +
       (it.memo ? '<p class="memo">' + esc(it.memo) + '</p>' : '') +
       (acts ? '<div class="acts">' + acts + '</div>' : '') +
     '</div></div>';
@@ -2958,6 +2991,8 @@ function openItemModal(id, pre){
   formFiles = (it && Array.isArray(it.files) ? it.files : []).filter(function(f){ return f && f.dataUrl; })
     .map(function(f){ return { id: f.id || uid('f'), name: f.name || '티켓', type: f.type || '', dataUrl: f.dataUrl, size: f.size || 0 }; });
   var fileNote = itemFileNoteHtml(trip, it);
+  /* 상세 항목 — 상세 내역 모달과 같은 항목/내용 줄. 하나도 없으면 빈 줄 하나로 시작해요. */
+  var itemRows = (it && Array.isArray(it.rows) && it.rows.length) ? it.rows : [{ k:'', v:'' }];
 
   setSheet(sheetHead(it ? '일정 수정' : '일정 추가') +
     '<p class="note" style="margin:0 0 2px">' + (parseYmd(date).getMonth()+1) + '월 ' + parseYmd(date).getDate() + '일 · Day ' + (ui.day+1) + '</p>' +
@@ -2980,6 +3015,10 @@ function openItemModal(id, pre){
         '<div class="suglist" id="i_sug" role="listbox" aria-label="장소 후보"></div></div>' +
       '<div class="mapbar idle" id="i_mapbar"></div>' +
       '<input type="hidden" id="i_map_url" value="' + esc(mapVal) + '">' +
+      '<label class="fl">상세 항목 <span class="opt">선택</span></label>' +
+      '<div id="i_kvRows">' + itemRows.map(function(r){ return kvRowHtml(r.k || '', r.v || ''); }).join('') + '</div>' +
+      '<button type="button" class="kvadd" data-act="ikv-add">＋ 항목 추가</button>' +
+      '<div class="hint" style="margin-top:5px">예약번호·인원·결제처럼 짧은 정보를 항목별로 적어 두면 일정 카드에 그대로 보여요. 긴 내용은 아래 메모에 적어 주세요.</div>' +
       '<label class="fl" for="i_memo">메모 (선택)</label>' +
       '<textarea id="i_memo" class="in" rows="2" placeholder="예: 예약번호 챙기기">' + esc(it ? (it.memo || '') : '') + '</textarea>' +
       '<label class="fl" for="i_link_url">티켓 링크 <span class="opt">선택</span></label>' +
@@ -2991,9 +3030,6 @@ function openItemModal(id, pre){
       '<div class="filelist" id="i_filelist"></div>' +
       fileNote +
       '<p class="fsize" id="i_filesize"></p>' +
-      '<details class="adv"' + (it && it.overnight ? ' open' : '') + '><summary>＋ 추가 옵션 (숙박)</summary><div class="advbody">' +
-        '<label class="ckline"><input type="checkbox" id="i_overnight"' + (it && it.overnight ? ' checked' : '') + '> 숙박으로 표시하고 간단히 보기</label>' +
-      '</div></details>' +
       '<div class="err" id="i_err"></div>' +
       '<div class="sheet-acts">' +
         (it ? '<button type="button" class="btn big danger" data-act="item-del" data-id="' + it.id + '">삭제</button>' : '') +
@@ -3214,6 +3250,19 @@ function pickSugItem(i){
   toast('장소와 지도 링크를 채웠어요');
 }
 
+/* 일정 모달의 상세 항목 줄을 읽어요 (빈 줄은 버리고, 항목명·내용 둘 다 있는 것만) */
+function readItemRows(){
+  var out = [];
+  var box = document.querySelectorAll('#i_kvRows .kvrow');
+  for (var i = 0; i < box.length; i++){
+    var k = box[i].querySelector('.k').value.trim();
+    var v = box[i].querySelector('.v').value.trim();
+    if (!k && !v) continue;
+    out.push({ k: k, v: v });
+  }
+  return out;
+}
+
 function saveItem(){
   var trip = cur();
   var date = editCtx.date;
@@ -3233,6 +3282,7 @@ function saveItem(){
   var linkLabel = (prevLink && prevLink.label) ? prevLink.label : '티켓 링크';
   var mapRaw = $('#i_map_url').value.trim();
   var mapLink = mapRaw ? (/^https?:\/\//i.test(mapRaw) ? mapRaw : mapUrl(mapRaw)) : '';
+  var rows = readItemRows();
   var data = {
     t: t,
     end: tEnd || '',
@@ -3243,14 +3293,18 @@ function saveItem(){
     tag: prev ? (prev.tag || '') : '',
     mapUrl: mapLink,
     map: '',
-    overnight: $('#i_overnight').checked,
     link: linkUrl ? { label: linkLabel, url: linkUrl } : null,
     files: formFiles.slice()
   };
+  if (rows.length) data.rows = rows;
+  if (prev && prev.overnight) data.overnight = true;   /* 예전 한 줄 표시 설정은 저장해도 유지 */
   var isEdit = !!editCtx.id;
   if (isEdit){
     var it = arr.filter(function(x){ return x.id === editCtx.id; })[0];
-    if (it) Object.assign(it, data);
+    if (it){
+      Object.assign(it, data);
+      if (!rows.length) delete it.rows;     /* 항목을 모두 지우면 예전 항목도 함께 지워요 */
+    }
   } else {
     data.id = uid('i');
     data.done = false;
@@ -4961,9 +5015,14 @@ function handleAct(a){
       if (box){ box.insertAdjacentHTML('beforeend', kvRowHtml('', '')); var ins = box.querySelectorAll('.k'); if (ins.length) ins[ins.length-1].focus(); }
       break;
     }
+    case 'ikv-add': {
+      var ibox = $('#i_kvRows');
+      if (ibox){ ibox.insertAdjacentHTML('beforeend', kvRowHtml('', '')); var iins = ibox.querySelectorAll('.k'); if (iins.length) iins[iins.length-1].focus(); }
+      break;
+    }
     case 'kv-del': {
       var row = a.closest('.kvrow');
-      var wrap = $('#kvRows');
+      var wrap = row ? row.parentElement : null;   /* 상세 내역(#kvRows)과 일정(#i_kvRows) 공통 */
       if (row && wrap){
         if (wrap.querySelectorAll('.kvrow').length > 1) row.remove();
         else { row.querySelector('.k').value = ''; row.querySelector('.v').value = ''; }
