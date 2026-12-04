@@ -5878,6 +5878,10 @@ function swipeBlockedTarget(el){
     var tag = (n.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return true;
     if (n.isContentEditable) return true;
+    /* 날자 바(#days)와 가로로 넘겨 보는 칩 줄 위에서는 날짜를 바꾸지 않아요
+       — 날짜 바가 화면에 다 들어와 스크롤이 없어도 그렇습니다 */
+    if (n.id === 'days') return true;
+    if (n.classList && (n.classList.contains('days') || n.classList.contains('cgaps'))) return true;
     try {
       if (n.scrollWidth - n.clientWidth > 4){
         var ox = window.getComputedStyle(n).overflowX;

@@ -197,10 +197,11 @@ async function run(){
   await sleep(500);
 
   /* 새로고침 후 날짜 유지 · 비번 다시 안 물음 */
+  const lastIdx = dayIdx();
   await reloadApp();
   const locked = !D().querySelector('#lockOverlay').classList.contains('hidden');
   check('새로고침: 비밀번호 다시 안 물음', !locked, 'locked=' + locked);
-  check('새로고침: 마지막 날짜 유지', dayIdx() === 3, 'day ' + dayIdx());
+  check('새로고침: 마지막 날짜 유지', dayIdx() === lastIdx, 'day ' + dayIdx() + ' / was ' + lastIdx);
   D().querySelector('#days .day[data-day="0"]').click();
   await sleep(400);
 
