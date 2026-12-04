@@ -232,6 +232,62 @@
   .wsug button{max-width:100%;border:1px solid rgba(191,215,255,.9);background:rgba(232,241,255,.72);color:#1D4ED8;font:inherit;
     font-size:10.8px;font-weight:800;padding:4px 8px;border-radius:999px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .wsug button:active{background:#D9E7FF}
+  /* ---------- 환전 탭 (모든 여행 공통) ---------- */
+  .fxbar{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .fxbar::-webkit-scrollbar{display:none}
+  .fxchip{flex:0 0 auto;border:1px solid var(--glass-edge);background:var(--glass-soft);color:var(--ink2);font:inherit;
+    font-size:11.8px;font-weight:800;padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;
+    box-shadow:0 4px 12px rgba(37,99,235,.06), inset 0 1px 0 rgba(255,255,255,.9)}
+  .fxchip.on{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 6px 16px rgba(22,32,51,.22)}
+  .fxhero{background:radial-gradient(120% 130% at 100% 0%, rgba(45,212,191,.34) 0%, rgba(45,212,191,0) 60%), linear-gradient(135deg,#123A44,#155E63);
+    color:#fff;border-radius:18px;padding:14px 16px 13px;margin:2px 0 11px;box-shadow:0 8px 22px rgba(15,60,66,.24)}
+  .fxhero .fxk{display:flex;align-items:center;gap:6px;font-size:11.6px;font-weight:800;color:rgba(255,255,255,.72);letter-spacing:.01em;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fxhero .fxk .fxcur{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.2);padding:1px 7px;border-radius:999px;
+    font-size:10.6px;color:#fff;flex:0 0 auto}
+  .fxhero .fxv{font-size:26px;font-weight:850;letter-spacing:-.035em;margin-top:3px;line-height:1.16;word-break:keep-all}
+  .fxhero .fxv small{font-size:14px;font-weight:800;margin-left:2px;color:rgba(255,255,255,.8)}
+  .fxhero .fxsub{margin-top:4px;font-size:11.4px;font-weight:700;color:rgba(255,255,255,.68)}
+  .fxgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:11px}
+  .fxgrid>div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:7px 9px;min-width:0}
+  .fxgrid span{display:block;font-size:10.2px;font-weight:700;color:rgba(255,255,255,.64);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fxgrid b{display:block;font-size:13.4px;font-weight:800;letter-spacing:-.025em;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fxgrid b.pos{color:#6EE7B7}
+  .fxgrid b.neg{color:#FCA5A5}
+  .fxhero .fxadd{width:100%;margin-top:11px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.15);color:#fff;
+    font:inherit;font-size:12.4px;font-weight:800;padding:9px;border-radius:10px;cursor:pointer;letter-spacing:-.01em}
+  .fxhero .fxadd:hover{background:rgba(255,255,255,.22)}
+  .fxhint{margin-top:9px;font-size:11.6px;font-weight:600;color:rgba(255,255,255,.72);line-height:1.55;word-break:keep-all}
+  .fxhint b{color:#fff;font-weight:800}
+  .fxcards{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+  .fxcard{display:grid;grid-template-columns:1fr auto;gap:1px 8px;width:100%;text-align:left;font:inherit;cursor:pointer;
+    background:var(--glass);border:1px solid var(--glass-edge);border-radius:12px;padding:9px 11px;
+    -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+    box-shadow:var(--glass-shadow), var(--glass-inset);min-width:0}
+  .fxcard .fxch{grid-column:1;grid-row:1;font-size:11.8px;font-weight:800;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fxcard .fxch i{font-style:normal;font-size:9.6px;font-weight:800;color:var(--ink3);margin-left:2px}
+  .fxcard .fxcr{grid-column:2;grid-row:1;text-align:right;font-size:12.8px;font-weight:800;color:#0E9F6E;letter-spacing:-.02em;white-space:nowrap}
+  .fxcard .fxcl{grid-column:1;grid-row:2;font-size:10.8px;font-weight:700;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fxcard .fxcu{grid-column:2;grid-row:2;text-align:right;font-size:10.8px;font-weight:800;color:var(--ink2);white-space:nowrap}
+  .fxlist{background:var(--glass);border:1px solid var(--glass-edge);border-radius:var(--radius);padding:2px 12px;
+    -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+    box-shadow:var(--glass-shadow), var(--glass-inset)}
+  .fxrow{padding:9px 0;border-top:1px solid rgba(219,231,248,.75);min-width:0}
+  .fxrow:first-child{border-top:0}
+  .fxline{display:flex;align-items:baseline;gap:7px;min-width:0}
+  .fxrow .fxn{flex:1 1 auto;min-width:0;font-size:12.9px;font-weight:800;color:var(--ink);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fxrow .fxa{flex:0 0 auto;font-size:13.2px;font-weight:800;color:var(--ink);letter-spacing:-.02em;white-space:nowrap}
+  .fxmeta{display:flex;align-items:center;gap:5px;margin-top:2px;min-width:0;overflow:hidden;white-space:nowrap}
+  .fxrow .fxd{flex:0 0 auto;font-size:10.4px;font-weight:800;color:#A9B7CA;letter-spacing:-.01em}
+  .fxrow .fxrate{flex:0 0 auto;font-style:normal;font-size:10.2px;font-weight:800;color:#1D4ED8;
+    background:rgba(232,241,255,.85);padding:1px 5px;border-radius:5px}
+  .fxrow .fxkrw{flex:0 1 auto;font-size:10.6px;font-weight:700;color:var(--ink3);overflow:hidden;text-overflow:ellipsis}
+  .fxrow .wi{flex:0 0 auto;border:0;background:#E9F1FE;color:#5A6E8C;font:inherit;font-size:10.2px;font-weight:800;
+    padding:2px 6px;border-radius:6px;cursor:pointer;line-height:1.4}
+  .fxrow .wi:active{background:#D9E7FF}
+  .fxother{margin:-4px 0 12px;font-size:11.2px;font-weight:700;color:var(--ink3);text-align:center}
+  .fxother b{color:var(--accent);font-weight:800}
   .bk{background:var(--glass);border:1px solid var(--glass-edge);border-radius:var(--radius);
     -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
     box-shadow:var(--glass-shadow), var(--glass-inset);padding:15px 16px 14px;margin-bottom:10px}
@@ -327,7 +383,7 @@
   h2.sec .mini{flex:0 0 auto;margin-left:2px}
   .mini{border:1px solid var(--line);background:#fff;color:var(--ink2);font:inherit;font-size:11.5px;font-weight:800;
     padding:4px 8px;border-radius:7px;cursor:pointer;line-height:1.5}
-  .note{font-size:12.1px;color:var(--ink3);line-height:1.68;margin:12px 2px 0;font-weight:600}
+  .note{font-size:12.1px;color:var(--ink3);line-height:1.68;margin:12px 2px 0;font-weight:600;word-break:keep-all}
   .note b{color:var(--ink2)}
   /* ---------- checks ---------- */
   .grp{margin-bottom:14px}
@@ -357,10 +413,16 @@
     -webkit-backdrop-filter:saturate(1.7) blur(18px);backdrop-filter:saturate(1.7) blur(18px);
     border-top:1px solid rgba(255,255,255,.85);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.92), 0 -8px 24px rgba(37,99,235,.09);
-    padding:6px 12px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
   nav button{border:0;background:none;font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;
-    padding:4px 0 3px;color:var(--ink3);font-size:11px;font-weight:800;cursor:pointer;border-radius:11px;letter-spacing:.01em}
-  nav button svg{width:20px;height:20px;stroke-width:1.8}
+    padding:4px 1px 3px;color:var(--ink3);font-size:10.8px;font-weight:800;cursor:pointer;border-radius:11px;letter-spacing:-.01em;
+    white-space:nowrap;min-width:0}
+  nav button svg{width:19px;height:19px;stroke-width:1.8;flex:0 0 auto}
+  @media (max-width:380px){
+    nav{padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+    nav button{font-size:10.2px;gap:1px}
+    nav button svg{width:18px;height:18px}
+  }
   nav button.on{color:var(--accent)}
   nav button.on svg{stroke:var(--accent)}
   .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
@@ -724,9 +786,10 @@ var TRIP_ENC = {"salt": "VgVhxjzN56k9ke/B/MIFuw==", "iv": "Jrd7jZ95ufgyXtoG", "c
   <main>
     <section class="view on" id="view-plan"></section>
     <section class="view" id="view-book"></section>
+    <section class="view" id="view-fx"></section>
     <section class="view" id="view-check"></section>
   </main>
-  <div class="footnote">✈️ 여행마다 일정 · 예약·지출 · 체크리스트를 따로 관리해요</div>
+  <div class="footnote">✈️ 일정 · 예약·지출 · 체크리스트는 여행마다, 환전 내역은 모든 여행에서 함께 관리해요</div>
 </div>
 
 <nav>
@@ -737,6 +800,10 @@ var TRIP_ENC = {"salt": "VgVhxjzN56k9ke/B/MIFuw==", "iv": "Jrd7jZ95ufgyXtoG", "c
   <button data-act="tab" data-tab="book">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4Z"/><path d="M13 5v14" stroke-dasharray="2 3"/></svg>
     예약·지출
+  </button>
+  <button data-act="tab" data-tab="fx">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2.6" y="6.4" width="18.8" height="11.2" rx="2.2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.4v5.2M18 9.4v5.2"/></svg>
+    환전
   </button>
   <button data-act="tab" data-tab="check">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l2.2 2.2L16 8.5"/><rect x="3.5" y="4" width="17" height="16.5" rx="3"/><path d="M8 3v3M16 3v3"/></svg>
@@ -830,6 +897,23 @@ var FX_CURS = [
 ];
 function catOf(k){ return CATS[k] || CATS.etc; }
 function fxUnit(code){ for (var i=0;i<FX_CURS.length;i++) if (FX_CURS[i].code === code) return FX_CURS[i].unit; return code; }
+/* 통화별 표시 단위와 기호 — 엔·동처럼 값이 작은 통화는 100단위로 환율을 보여 줘요 */
+var FX_BASE = { JPY:100, VND:100 };
+var FX_SYM = { JPY:'¥', USD:'$', EUR:'€', GBP:'£', TWD:'NT$', THB:'฿', VND:'₫', CNY:'¥', HKD:'HK$', SGD:'S$', AUD:'A$', CAD:'C$', PHP:'₱', MYR:'RM', IDR:'Rp' };
+function fxBase(code){ return FX_BASE[code] || 1; }
+function fxSym(code){ return FX_SYM[code] || ''; }
+function fxIsCur(code){ for (var i=0;i<FX_CURS.length;i++) if (FX_CURS[i].code === code) return true; return false; }
+/* 외화 금액 표기 — ¥50,000 · $1,200 · ₫3,500,000 */
+function fxAmtTxt(code, n){
+  n = Math.round((n || 0) * 100) / 100;
+  var neg = n < 0;
+  return (neg ? '−' : '') + fxSym(code) + won(String(Math.abs(n)));
+}
+/* 환율 표기 — 100엔 = 920원 처럼 통화별 기준 단위를 붙여요 */
+function fxAvgTxt(code, perUnit){
+  if (!(perUnit > 0) || !isFinite(perUnit)) return '';
+  return fxBase(code) + fxUnit(code) + ' = ' + rateStr(perUnit * fxBase(code)) + '원';
+}
 /* 예전 ‘이동’ 카테고리나 알 수 없는 값을 제목·장소에 맞춰 새 카테고리로 옮깁니다 */
 function inferCat(obj){
   var s = String((obj && (obj.title || obj.label || '')) + ' ' + (obj && (obj.place || obj.vendor || '')));
@@ -962,7 +1046,7 @@ function todayStr(){ return ymd(new Date()); }
 
 /* ================= 저장소 ================= */
 var db = null;
-var ui = { tab:'plan', day:0, openBookId:null };
+var ui = { tab:'plan', day:0, openBookId:null, fxCur:'ALL' };
 var editCtx = {};
 var itemMapState = { auto:'', manual:false };
 var cloudCred = null;
@@ -986,7 +1070,7 @@ function loadDB(){
     } catch(e){}
   }
   var seed = seedFukuoka();
-  return { v:2, currentId: seed.id, trips:[ seed ] };
+  return normalize({ v:2, currentId: seed.id, trips:[ seed ], jpyExchanges: [] });
 }
 
 /* 예전 ‘비용 상세’ 항목(t.costs)을 예약 카드로 옮깁니다.
@@ -1055,8 +1139,49 @@ function normalizeWallet(t){
   });
 }
 
+/* 환전 내역은 모든 여행이 함께 쓰는 전역 저장소(db.jpyExchanges)에 모읍니다.
+   예전에 여행(t)마다 따로 쌓여 있던 환전 기록은 여기서 중복 없이 옮겨 와요(데이터 유실 없음). */
+function normalizeExchanges(o){
+  var root = Array.isArray(o.jpyExchanges) ? o.jpyExchanges : (Array.isArray(o.exchanges) ? o.exchanges : []);
+  function empty(){
+    return { id:'', cur:'JPY', amt:'', krw:'', memo:'', date:'' };
+  }
+  var out = [], ids = {}, sigs = {};
+  function add(x){
+    if (!x || typeof x !== 'object') return;
+    var cur = String(x.cur || x.code || 'JPY').toUpperCase();
+    if (!fxIsCur(cur)) cur = 'JPY';
+    var amt = num(x.amt == null ? x.yen : x.amt);
+    var krw = num(x.krw);
+    if (!amt && !krw) return;                      /* 빈 기록은 버려요 */
+    var id = x.id ? String(x.id) : '';
+    var sig = cur + '|' + amt + '|' + krw + '|' + String(x.date || '') + '|' + String(x.memo || '');
+    if (id && ids[id]) return;                     /* 같은 기록이 여러 여행에 올라 있으면 하나만 */
+    if (!id && sigs[sig]) return;
+    var rec = empty();
+    rec.id = id || uid('x');
+    rec.cur = cur;
+    rec.amt = String(amt);
+    rec.krw = krw ? String(krw) : '';
+    rec.memo = String(x.memo == null ? '' : x.memo);
+    rec.date = String(x.date == null ? '' : x.date);
+    if (cur === 'JPY') rec.yen = rec.amt;          /* 예전 엔화 표기와 호환 */
+    if (id) ids[id] = 1; else sigs[sig] = 1;
+    out.push(rec);
+  }
+  root.forEach(add);
+  (o.trips || []).forEach(function(t){
+    if (!t || !Array.isArray(t.jpyExchanges)) return;
+    t.jpyExchanges.forEach(add);
+    t.jpyExchanges = [];                           /* 전역 저장소로 옮겼으니 여행에는 남기지 않아요 */
+  });
+  o.jpyExchanges = out;
+  return o;
+}
+
 function normalize(o){
   o.v = 2;
+  normalizeExchanges(o);
   o.trips.forEach(function(t){
     if (!t.itinerary || typeof t.itinerary !== 'object' || Array.isArray(t.itinerary)) t.itinerary = {};
     if (!t.heads || typeof t.heads !== 'object' || Array.isArray(t.heads)) t.heads = {};
@@ -1401,15 +1526,60 @@ function toggleBook(id){
   applyBookOpen();
 }
 
-/* ================= 엔화 지갑 (환전 · 현지 지출) ================= */
-function jpyExchanges(t){
-  if (!Array.isArray(t.jpyExchanges)) t.jpyExchanges = [];
-  return t.jpyExchanges;
+/* ================= 환전 · 지갑 (모든 여행 공통) ================= */
+/* 환전 내역은 여행과 무관하게 db.jpyExchanges 에 모입니다 (이름은 예전 저장 형식과 호환) */
+function fxAll(){
+  if (!db) return [];
+  if (!Array.isArray(db.jpyExchanges)) db.jpyExchanges = [];
+  return db.jpyExchanges;
 }
-function jpyExTotal(t){ return jpyExchanges(t).reduce(function(s, x){ return s + num(x && x.yen); }, 0); }
-function jpyExKrw(t){ return jpyExchanges(t).reduce(function(s, x){ return s + num(x && x.krw); }, 0); }
+function fxInCur(code){
+  return fxAll().filter(function(x){ return x && x.cur === code; });
+}
+function fxAmtOf(x){ return num(x && (x.amt == null ? x.yen : x.amt)); }
+function fxSumAmt(code){ return fxInCur(code).reduce(function(s, x){ return s + fxAmtOf(x); }, 0); }
+function fxSumKrw(code){ return fxInCur(code).reduce(function(s, x){ return s + num(x && x.krw); }, 0); }
+/* 한 통화의 평균 환율(1단위당 원) — 원화가 적힌 기록들의 가중 평균 */
+function fxAvgPerUnit(code){
+  var a = fxSumAmt(code), k = fxSumKrw(code);
+  return (a > 0 && k > 0) ? k / a : 0;
+}
+function fxPresent(){
+  var have = {}, out = [];
+  fxAll().forEach(function(x){ if (x && x.cur) have[x.cur] = 1; });
+  FX_CURS.forEach(function(c){ if (have[c.code]){ out.push(c.code); delete have[c.code]; } });
+  Object.keys(have).forEach(function(c){ out.push(c); });
+  return out;
+}
+/* 환전 탭 히어로에 쓰는 요약 — 총 환전 외화·원화, 사용·남은 외화, 평균 환율 */
+function fxStat(code){
+  var amt = fxSumAmt(code), krw = fxSumKrw(code), used = fxUsedAmt(code);
+  var left = Math.round((amt - used) * 100) / 100;
+  var avg = fxAvgPerUnit(code);
+  return {
+    amt: Math.round(amt * 100) / 100, krw: krw, cnt: fxInCur(code).length,
+    used: used, left: left, avg: avg,
+    rateTxt: avg ? fxAvgTxt(code, avg) : ''
+  };
+}
+/* 이 통화로 쓴 돈 — 지금은 엔화 지출만 기록하지만 다른 통화도 같이 세어 둡니다 */
+function fxUsedAmt(code){
+  var t = cur();
+  if (!t) return 0;
+  var s = 0;
+  (t.bookings || []).forEach(function(b){
+    if (!b || b.cur !== code || b.jpyUse === false) return;
+    if (!isJpyItem(b)) return;
+    s += bookingYenAmt(b);
+  });
+  return Math.round(s * 100) / 100;
+}
+/* 엔화 지갑은 전역 환전 내역 중 엔화(JPY)만 봐요 */
+function jpyExchanges(t){ return fxInCur('JPY'); }
+function jpyExTotal(t){ return fxSumAmt('JPY'); }
+function jpyExKrw(t){ return fxSumKrw('JPY'); }
 function jpyAvgRate(t){
-  var y = jpyExTotal(t), k = jpyExKrw(t);
+  var y = jpyExTotal(), k = jpyExKrw();
   return (y > 0 && k > 0) ? k / y : 0;
 }
 /* 엔화로 등록한 지출인지 — 결제 통화를 엔화(¥)로 고른 항목이거나 지갑에서 추가한 지출만 해당해요.
@@ -1459,10 +1629,10 @@ function yenTxt(n){
   n = Math.round((n || 0) * 100) / 100;
   return (n < 0 ? '−¥' + won(String(Math.abs(n))) : '¥' + won(String(n)));
 }
-/* 환전 한 건의 적용 환율 — 100엔당 원 (예: 100엔=920원) */
+/* 환전 한 건의 적용 환율 — 통화별 기준 단위 (예: 100엔=920원) */
 function exRate100(x){
-  var y = num(x && x.yen), k = num(x && x.krw);
-  return (y > 0 && k > 0) ? rateStr(k / y * 100) : '';
+  var y = fxAmtOf(x), k = num(x && x.krw);
+  return (y > 0 && k > 0) ? rateStr(k / y * fxBase(x.cur)) : '';
 }
 function walletHtml(t){
   var ex = jpyExchanges(t);
@@ -1489,11 +1659,15 @@ function walletHtml(t){
           '<span class="nm">' + esc(x.memo || '엔화 환전') + '</span>' +
           (subTxt ? '<span class="sub">' + subTxt + '</span>' : '') +
         '</span>' +
-        '<span class="yen">' + yenTxt(num(x.yen)) + '</span>' +
+        '<span class="yen">' + yenTxt(fxAmtOf(x)) + '</span>' +
         '<button type="button" class="wi" data-act="jpyx-edit" data-id="' + esc(x.id) + '" aria-label="환전 수정">✎</button></div>';
     }).join('') + '</div>';
   } else {
     html += '<div class="wempty">아직 환전 내역이 없어요. <b>＋ 환전</b>으로 50,000엔처럼 적어 두세요.</div>';
+  }
+  var others = fxPresent().filter(function(c){ return c !== 'JPY'; });
+  if (others.length){
+    html += '<div class="whint">달러·동 같은 다른 통화 환전은 <b>환전 탭</b>에서 따로 볼 수 있어요.</div>';
   }
 
   var usedRows = (t.bookings || []).filter(function(b){ return yenCounted(b) && bookingYenAmt(b) > 0; });
@@ -1507,6 +1681,114 @@ function walletHtml(t){
 
   html += '<button type="button" class="wadd" data-act="jpyspend-add">＋ 현지 엔화 지출 추가</button>';
   return html + '</section>';
+}
+
+/* ================= 환전 탭 (모든 여행 공통) ================= */
+function fxChip(code, label, on){
+  return '<button type="button" class="fxchip' + (on ? ' on' : '') + '" data-act="fx-filter" data-cur="' + esc(code) + '"' +
+    ' aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(label) + '</button>';
+}
+function fxDateTxt(s){
+  var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return '날짜 없음';
+  var nowY = String(new Date().getFullYear());
+  return (m[1] === nowY ? '' : m[1].slice(2) + '.') + m[2] + '.' + m[3];
+}
+function fxRecords(code){
+  var list = fxAll();
+  if (code && code !== 'ALL') list = list.filter(function(x){ return x && x.cur === code; });
+  return list.slice().sort(function(a, b){
+    var da = String(a.date || ''), db2 = String(b.date || '');
+    if (da && db2 && da !== db2) return db2.localeCompare(da);
+    if (da && !db2) return -1;
+    if (!da && db2) return 1;
+    return String(b.id || '').localeCompare(String(a.id || ''));   /* 나중에 넣은 것부터 */
+  });
+}
+function fxRowHtml(x){
+  var code = x.cur;
+  var rt = exRate100(x);
+  var krw = num(x.krw);
+  return '<div class="fxrow">' +
+      '<div class="fxline"><b class="fxn">' + esc(x.memo || (fxUnit(code) + ' 환전')) + '</b>' +
+        '<span class="fxa">' + fxAmtTxt(code, fxAmtOf(x)) + '</span>' +
+        '<button type="button" class="wi" data-act="fx-edit" data-id="' + esc(x.id) + '" aria-label="환전 수정">✎</button></div>' +
+      '<div class="fxmeta"><span class="fxd">' + fxDateTxt(x.date) + '</span>' +
+        (rt ? '<i class="fxrate">' + fxBase(code) + fxUnit(code) + '=' + rt + '원</i>' : '') +
+        (krw ? '<span class="fxkrw">' + won(krw) + '원</span>' : '') + '</div>' +
+    '</div>';
+}
+function fxCardHtml(code){
+  var s = fxStat(code);
+  return '<button type="button" class="fxcard" data-act="fx-filter" data-cur="' + esc(code) + '">' +
+      '<span class="fxch">' + fxSym(code) + ' ' + fxUnit(code) + ' <i>' + code + '</i></span>' +
+      '<span class="fxcr">' + (s.rateTxt ? s.rateTxt.replace(' = ', '=') : '평균 —') + '</span>' +
+      '<span class="fxcl">' + fxAmtTxt(code, s.amt) + (s.krw ? ' · ' + won(s.krw) + '원' : '') + '</span>' +
+      (s.used ? '<span class="fxcu">남은 ' + fxAmtTxt(code, s.left) + '</span>' : '') +
+    '</button>';
+}
+function renderFx(){
+  var all = fxAll();
+  var present = fxPresent();
+  var sel = ui.fxCur || 'ALL';
+  if (sel !== 'ALL' && present.indexOf(sel) < 0) sel = 'ALL';
+  ui.fxCur = sel;
+  var html = '';
+
+  /* 통화 필터 */
+  html += '<div class="fxbar" role="group" aria-label="통화 선택">' +
+      fxChip('ALL', '전체', sel === 'ALL') +
+      present.map(function(c){ return fxChip(c, fxSym(c) + ' ' + fxUnit(c), sel === c); }).join('') +
+    '</div>';
+
+  if (!all.length){
+    html += '<section class="fxhero" aria-label="내 평균 환율">' +
+      '<div class="fxk">내 평균 환율</div>' +
+      '<div class="fxv">—</div>' +
+      '<div class="fxhint">아직 환전 내역이 없어요. 오늘 환전한 금액과 환율을 적어 두면 <b>내 평균 환율</b>을 바로 보여 드려요.</div>' +
+      '<button type="button" class="fxadd" data-act="fx-add">＋ 환전 추가</button>' +
+    '</section>';
+  } else if (sel === 'ALL'){
+    var krwAll = 0, cnt = 0;
+    all.forEach(function(x){ krwAll += num(x.krw); cnt++; });
+    html += '<section class="fxhero" aria-label="전체 환전 요약">' +
+      '<div class="fxk">전체 환전 금액 · ' + present.length + '개 통화</div>' +
+      '<div class="fxv">' + won(krwAll) + '<small>원</small></div>' +
+      '<div class="fxsub">내역 ' + cnt + '건 · 원화로 바꾼 금액 합계</div>' +
+      '<button type="button" class="fxadd" data-act="fx-add">＋ 환전 추가</button>' +
+    '</section>';
+    html += '<div class="fxcards">' + present.map(fxCardHtml).join('') + '</div>';
+  } else {
+    var s = fxStat(sel);
+    var pct = s.amt > 0 ? Math.min(100, Math.round(s.used / s.amt * 100)) : (s.used > 0 ? 100 : 0);
+    html += '<section class="fxhero" aria-label="' + esc(fxUnit(sel)) + ' 내 평균 환율">' +
+      '<div class="fxk"><span class="fxcur">' + fxSym(sel) + ' ' + fxUnit(sel) + ' · ' + sel + '</span> 내 평균 환율</div>' +
+      '<div class="fxv">' + (s.rateTxt || '—') + '</div>' +
+      '<div class="fxgrid">' +
+        '<div><span>총 환전 ' + fxUnit(sel) + '</span><b>' + fxAmtTxt(sel, s.amt) + '</b></div>' +
+        '<div><span>총 환전 원화</span><b>' + (s.krw ? won(s.krw) + '원' : '—') + '</b></div>' +
+        '<div><span>사용한 ' + fxUnit(sel) + '</span><b>' + fxAmtTxt(sel, s.used) + '</b></div>' +
+        '<div><span>남은 ' + fxUnit(sel) + '</span><b class="' + (s.left < 0 ? 'neg' : 'pos') + '">' + fxAmtTxt(sel, s.left) + '</b></div>' +
+      '</div>' +
+      '<div class="wbar" style="background:rgba(255,255,255,.18)"><i style="width:' + pct + '%"></i></div>' +
+      (s.rateTxt ? '' : '<div class="fxhint">환전할 때 쓴 원화를 적으면 평균 환율이 나와요.</div>') +
+      '<button type="button" class="fxadd" data-act="fx-add">＋ 환전 추가</button>' +
+    '</section>';
+  }
+
+  var rows = fxRecords(sel);
+  html += '<h2 class="sec">환전 내역 ' + rows.length + '건' +
+    (rows.length > 1 ? '<span class="secbadge">최신 날짜순</span>' : '') + '</h2>';
+  if (!rows.length){
+    html += '<div class="empty"><b>환전 내역이 없어요</b>달러·엔·동처럼 바꾼 돈을 적어 두면 통화별 평균 환율과 남은 금액을 보여 드려요.</div>';
+  } else {
+    html += '<div class="fxlist">' + rows.map(fxRowHtml).join('') + '</div>';
+    html += '<button type="button" class="addrow" data-act="fx-add">＋ 환전 추가</button>';
+  }
+  html += '<p class="note">· 환전 내역은 여행과 상관없이 <b>모든 여행에서 함께</b> 써요. 여행을 바꾸거나 새로 만들어도 그대로 남아요.<br>' +
+    '· <b>내 평균 환율</b>은 원화를 적은 환전 건들의 <b>총 원화 ÷ 총 외화</b> 가중 평균이에요.<br>' +
+    '· 엔화로 쓴 돈은 <b>예약·지출 탭의 엔화 지갑</b>에서 자동으로 빠져요.</p>';
+  return html;
 }
 
 /* 원화·엔화를 섞지 않고 나란히 보여 줄 때 쓰는 문구 (42,500원 · ¥3,500) */
@@ -1634,6 +1916,7 @@ function render(){
   $('#view-plan').innerHTML = renderPlan(trip, dates);
   $('#view-book').innerHTML = renderBook(trip);
   applyBookOpen();   /* 다시 그린 뒤에도 열림/닫힘 상태와 접근성 속성을 맞춰 줘요 */
+  $('#view-fx').innerHTML = renderFx();
   $('#view-check').innerHTML = renderCheck(trip);
   var views = document.querySelectorAll('.view');
   for (var i = 0; i < views.length; i++) views[i].classList.remove('on');
@@ -2614,81 +2897,144 @@ function jxPut(id, v){
   if (el.value !== s) el.value = s;
 }
 function syncExchange(src){
+  var curEl = $('#jx_cur');
+  var base = fxBase(curEl ? curEl.value : 'JPY');   /* 엔·동은 100단위, 달러·유로는 1단위 */
   var yen = jxNum('jx_yen'), krw = jxNum('jx_krw'), rate = jxNum('jx_rate');
   if (src === 'jx_krw'){
-    if (yen > 0 && krw > 0) jxPut('jx_rate', rateStr(krw / yen * 100));
+    if (yen > 0 && krw > 0) jxPut('jx_rate', rateStr(krw / yen * base));
     return;
   }
   if (src === 'jx_rate'){
-    if (yen > 0 && rate > 0) jxPut('jx_krw', won(String(Math.round(yen * rate / 100))));
+    if (yen > 0 && rate > 0) jxPut('jx_krw', won(String(Math.round(yen * rate / base))));
     return;
   }
-  /* 엔화를 고쳤을 때 — 환율이 있으면 원화를, 없고 원화가 있으면 환율을 다시 계산 */
-  if (yen > 0 && rate > 0) jxPut('jx_krw', won(String(Math.round(yen * rate / 100))));
-  else if (yen > 0 && krw > 0) jxPut('jx_rate', rateStr(krw / yen * 100));
+  /* 외화를 고쳤을 때 — 환율이 있으면 원화를, 없고 원화가 있으면 환율을 다시 계산 */
+  if (yen > 0 && rate > 0) jxPut('jx_krw', won(String(Math.round(yen * rate / base))));
+  else if (yen > 0 && krw > 0) jxPut('jx_rate', rateStr(krw / yen * base));
 }
-function openJpyExchangeModal(id){
-  var t = cur();
-  if (!t) return;
-  jpyExchanges(t);
-  var x = id ? t.jpyExchanges.filter(function(v){ return v.id === id; })[0] : null;
-  var rate0 = (x && num(x.yen) && num(x.krw)) ? rateStr(num(x.krw) / num(x.yen) * 100) : '';
+function openFxModal(id, curDefault){
+  var x = id ? fxAll().filter(function(v){ return v.id === id; })[0] : null;
+  var cur = (x && x.cur) || (fxIsCur(curDefault) ? curDefault : 'JPY');
+  var base = fxBase(cur);
+  var amt0 = x ? fxAmtOf(x) : 0, krw0 = x ? num(x.krw) : 0;
+  var rate0 = (amt0 > 0 && krw0 > 0) ? rateStr(krw0 / amt0 * base) : '';
   editCtx = { type:'jpyx', id: id || null };
-  setSheet(sheetHead(x ? '환전 수정' : '엔화 환전 추가') +
+  var chips = FX_CURS.map(function(c){
+    var on = c.code === cur;
+    return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="pick-fx-cur" data-cur="' + c.code + '"' +
+      ' style="' + (on ? 'border-color:var(--accent);color:var(--accent);background:var(--accent-soft)' : '') + '">' +
+      fxSym(c.code) + ' ' + esc(c.unit) + '</button>';
+  }).join('');
+  setSheet(sheetHead(x ? '환전 수정' : '환전 추가') +
     '<form id="jpyxForm">' +
-      '<p class="note" style="margin:0 0 2px">환전한 엔화를 적어 두면, 현지에서 쓴 엔화만큼 자동으로 빼서 남은 엔화를 보여 줘요.</p>' +
-      '<label class="fl" for="jx_yen">엔화 금액 (엔)</label>' +
-      '<input id="jx_yen" class="in" inputmode="numeric" autocomplete="off" placeholder="예: 50,000" value="' + esc(x && num(x.yen) ? won(num(x.yen)) : '') + '">' +
-      '<label class="fl" for="jx_rate">환율 (100엔당 원)</label>' +
-      '<input id="jx_rate" class="in" inputmode="decimal" autocomplete="off" placeholder="예: 920" value="' + esc(rate0) + '">' +
-      '<div class="hint">엔화와 환율을 적으면 원화가, 엔화와 원화를 적으면 환율이 자동으로 채워져요.</div>' +
-      '<label class="fl" for="jx_krw">바꾼 원화 (원)</label>' +
-      '<input id="jx_krw" class="in" inputmode="numeric" autocomplete="off" placeholder="예: 460,000" value="' + esc(x && num(x.krw) ? won(num(x.krw)) : '') + '">' +
-      '<div class="hint">원화 금액은 평균 환율과 지출의 원화 환산에 쓰여요.</div>' +
+      '<p class="note" style="margin:0 0 2px">바깼 외화와 환율(또는 원화)을 적으면 나머지는 자동으로 계산돼요. 환전 내역은 여행과 상관없이 모든 여행에서 함께 써요.</p>' +
+      '<label class="fl">통화</label>' +
+      '<div class="chips" id="fx_curs">' + chips + '</div>' +
+      '<input type="hidden" id="jx_cur" value="' + esc(cur) + '">' +
+      '<label class="fl" for="jx_yen" id="jx_yen_label">외화 금액 (' + fxUnit(cur) + ')</label>' +
+      '<input id="jx_yen" class="in" inputmode="numeric" autocomplete="off" placeholder="' + fxPlaceholder(cur) + '" value="' + esc(amt0 ? won(String(amt0)) : '') + '">' +
+      '<label class="fl" for="jx_rate" id="jx_rate_label">환율 (' + base + fxUnit(cur) + '당 원)</label>' +
+      '<input id="jx_rate" class="in" inputmode="decimal" autocomplete="off" placeholder="' + fxRatePlaceholder(cur) + '" value="' + esc(rate0) + '">' +
+      '<div class="hint" id="jx_hint">외화와 환율을 적으면 원화가, 외화와 원화를 적으면 환율이 자동으로 채워져요.</div>' +
+      '<label class="fl" for="jx_krw">바깼 원화 (원)</label>' +
+      '<input id="jx_krw" class="in" inputmode="numeric" autocomplete="off" placeholder="예: 460,000" value="' + esc(krw0 ? won(String(krw0)) : '') + '">' +
+      '<div class="hint">원화 금액은 평균 환율 계산에 쓰여요.</div>' +
       '<label class="fl" for="jx_memo">메모 (선택)</label>' +
       '<input id="jx_memo" class="in" placeholder="예: 트래블월렛 · 현금 환전" maxlength="30" value="' + esc(x ? (x.memo || '') : '') + '">' +
       '<label class="fl" for="jx_date">환전한 날 (선택)</label>' +
-      '<input id="jx_date" class="in" type="date" value="' + esc(x ? (x.date || '') : '') + '">' +
+      '<input id="jx_date" class="in" type="date" value="' + esc(x ? (x.date || '') : todayStr()) + '">' +
       '<div class="err" id="jx_err"></div>' +
       '<div class="sheet-acts">' +
-        (x ? '<button type="button" class="btn big danger" data-act="jpyx-del" data-id="' + x.id + '">삭제</button>' : '') +
+        (x ? '<button type="button" class="btn big danger" data-act="fx-del" data-id="' + x.id + '">삭제</button>' : '') +
         '<button type="submit" class="btn big primary">저장</button>' +
       '</div>' +
     '</form>');
 }
+function fxPlaceholder(code){
+  if (code === 'JPY') return '예: 50,000';
+  if (code === 'VND' || code === 'IDR') return '예: 1,000,000';
+  if (code === 'KRW') return '예: 500,000';
+  return '예: 1,000';
+}
+function fxRatePlaceholder(code){
+  if (code === 'JPY') return '예: 920';
+  if (code === 'VND') return '예: 5.5';
+  if (code === 'USD') return '예: 1,395';
+  return '예: 1,000';
+}
+function pickFxCur(code){
+  var hidden = $('#jx_cur');
+  if (!hidden || !fxIsCur(code)) return;
+  var old = hidden.value;
+  hidden.value = code;
+  var chips = document.querySelectorAll('#fx_curs .chip');
+  for (var i = 0; i < chips.length; i++){
+    var on = chips[i].dataset.cur === code;
+    chips[i].classList.toggle('on', on);
+    chips[i].style.borderColor = on ? 'var(--accent)' : '';
+    chips[i].style.color = on ? 'var(--accent)' : '';
+    chips[i].style.background = on ? 'var(--accent-soft)' : '';
+  }
+  var lb = $('#jx_yen_label');
+  if (lb) lb.textContent = '외화 금액 (' + fxUnit(code) + ')';
+  var amtEl = $('#jx_yen');
+  if (amtEl) amtEl.placeholder = fxPlaceholder(code);
+  var rl = $('#jx_rate_label');
+  if (rl) rl.textContent = '환율 (' + fxBase(code) + fxUnit(code) + '당 원)';
+  var rEl = $('#jx_rate');
+  if (rEl) rEl.placeholder = fxRatePlaceholder(code);
+  /* 통화가 바뀌면 환율·원화의 뜻이 달라지므로 지우고 다시 적게 해요 */
+  if (old !== code){
+    if (rEl) rEl.value = '';
+    var kEl = $('#jx_krw');
+    if (kEl) kEl.value = '';
+  }
+}
+function openJpyExchangeModal(id){
+  openFxModal(id, 'JPY');
+}
 function saveJpyExchange(){
-  var t = cur();
-  if (!t) return;
-  var yen = num($('#jx_yen').value);
-  if (!yen){ showErr('jx_err', '엔화 금액을 입력해 주세요.'); return; }
+  var curEl = $('#jx_cur');
+  var code = curEl ? String(curEl.value || 'JPY') : 'JPY';
+  if (!fxIsCur(code)) code = 'JPY';
+  var base = fxBase(code);
+  var amt = num($('#jx_yen').value);
+  if (!amt){ showErr('jx_err', fxUnit(code) + ' 금액을 입력해 주세요.'); return; }
+  var rate = jxNum('jx_rate');
   var krw = num($('#jx_krw').value);
+  if (!krw && rate > 0) krw = Math.round(amt * rate / base);
   var rec = {
     id: editCtx.id || uid('x'),
-    yen: String(yen),
+    cur: code,
+    amt: String(amt),
     krw: krw ? String(krw) : '',
     memo: $('#jx_memo').value.trim(),
     date: $('#jx_date').value
   };
+  if (code === 'JPY') rec.yen = rec.amt;
   var isEdit = !!editCtx.id;
   if (isEdit){
-    var old = t.jpyExchanges.filter(function(v){ return v.id === editCtx.id; })[0];
-    if (old) Object.assign(old, rec);
+    var old = fxAll().filter(function(v){ return v.id === editCtx.id; })[0];
+    if (old){
+      Object.assign(old, rec);
+      if (code !== 'JPY') delete old.yen;
+    }
   } else {
-    t.jpyExchanges.push(rec);
+    fxAll().push(rec);
   }
-  refreshWalletPrices(t);
+  var t = cur();
+  if (t) refreshWalletPrices(t);
   persist(); render(); closeSheet();
   toast(isEdit ? '환전 내역을 수정했어요' : '환전 내역을 추가했어요');
 }
 function deleteJpyExchange(id){
-  var t = cur();
-  if (!t) return;
-  var x = t.jpyExchanges.filter(function(v){ return v.id === id; })[0];
+  var x = fxAll().filter(function(v){ return v.id === id; })[0];
   if (!x) return;
-  appConfirm('환전 내역 ' + yenTxt(num(x.yen)) + '을 지울까요?', '삭제', true).then(function(ok){
+  appConfirm('환전 내역 ' + fxAmtTxt(x.cur, fxAmtOf(x)) + '을(를) 지울까요?', '삭제', true).then(function(ok){
     if (!ok) return;
-    t.jpyExchanges = t.jpyExchanges.filter(function(v){ return v.id !== id; });
-    refreshWalletPrices(t);
+    db.jpyExchanges = fxAll().filter(function(v){ return v.id !== id; });
+    var t = cur();
+    if (t) refreshWalletPrices(t);
     persist(); render(); closeSheet();
     toast('환전 내역을 지웠어요');
   });
@@ -2915,7 +3261,7 @@ function deleteMemo(id){
 }
 
 /* ================= 클라우드 동기화 ================= */
-function cloudPayload(){ return { v:2, currentId: db.currentId, trips: db.trips }; }
+function cloudPayload(){ return { v:2, currentId: db.currentId, trips: db.trips, exchanges: fxAll() }; }
 
 async function sha256Hex(str){
   var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
@@ -2950,7 +3296,12 @@ function scheduleCloudSave(){
 
 function applyPayload(data){
   if (!data || !Array.isArray(data.trips) || !data.trips.length) return false;
-  db = normalize({ v:2, currentId: data.currentId, trips: data.trips });
+  /* 예전 저장본에는 전역 환전 내역(exchanges)이 없어요. 그때는 이 기기의 환전 내역을 지키고,
+     여행 안에 들어 있던 환전 기록은 normalize가 전역 저장소로 옮겨 줘요. */
+  var ex = Array.isArray(data.exchanges) ? data.exchanges : (Array.isArray(data.jpyExchanges) ? data.jpyExchanges : []);
+  var tripHasEx = data.trips.some(function(t){ return t && Array.isArray(t.jpyExchanges) && t.jpyExchanges.length; });
+  if (!ex.length && !tripHasEx && db && Array.isArray(db.jpyExchanges)) ex = db.jpyExchanges;
+  db = normalize({ v:2, currentId: data.currentId, trips: data.trips, jpyExchanges: ex });
   ui.day = 0; ui.openBookId = null;
   try { localStorage.setItem(DATA_KEY, JSON.stringify(db)); } catch(e){}
   render();
@@ -3133,6 +3484,11 @@ function handleAct(a){
     case 'jpyx-add': openJpyExchangeModal(null); break;
     case 'jpyx-edit': openJpyExchangeModal(a.dataset.id); break;
     case 'jpyx-del': deleteJpyExchange(a.dataset.id); break;
+    case 'fx-add': openFxModal(null, ui.fxCur === 'ALL' ? 'JPY' : ui.fxCur); break;
+    case 'fx-edit': openFxModal(a.dataset.id, null); break;
+    case 'fx-del': deleteJpyExchange(a.dataset.id); break;
+    case 'pick-fx-cur': pickFxCur(a.dataset.cur); break;
+    case 'fx-filter': ui.fxCur = a.dataset.cur; render(); break;
     case 'jpyspend-add': openJpySpendModal(null); break;
     case 'jpyspend-edit': openJpySpendModal(a.dataset.id); break;
     case 'pick-jpyspend-cat': pickJpySpendCat(a.dataset.cat); break;
