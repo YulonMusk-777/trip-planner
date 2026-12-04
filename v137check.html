@@ -5816,6 +5816,9 @@ window.__T = {
   get ui(){ return ui; }, set editCtx(v){ editCtx = v; },
   cur: cur, uid: uid, normalize: normalize, persist: persist,
   mergeCloudState: mergeCloudState, mergeExchanges: mergeExchanges, cloudPayload: cloudPayload,
+  openFxModal: openFxModal, openItemModal: openItemModal, openBookModal: openBookModal,
+  openCheckItemModal: openCheckItemModal, openMemoModal: openMemoModal, openTripForm: openTripForm,
+  openFxSpendModal: openFxSpendModal, tripDates: tripDates,
   saveItem: saveItem, deleteItem: deleteItem, toggleDone: toggleDone,
   saveBooking: saveBooking, deleteBooking: deleteBooking,
   saveJpyExchange: saveJpyExchange, deleteJpyExchange: deleteJpyExchange,
@@ -5881,8 +5884,7 @@ window.__T = {
   function memos(){ return trip().memos; }
 
   async function addExchange(yen, krw, memo, date){
-    close();
-    __T.editCtx = { type:'jpyx', id:null };
+    __T.openFxModal(null, 'JPY');
     setVal('#jx_cur','JPY'); setVal('#jx_yen',yen); setVal('#jx_rate',''); setVal('#jx_krw',krw);
     setVal('#jx_memo',memo); setVal('#jx_date',date);
     __T.saveJpyExchange();
@@ -5890,17 +5892,21 @@ window.__T = {
   }
   async function editExchange(id, date, yen){
     var row = exList().filter(function(x){ return x.id === id; })[0];
-    close();
-    __T.editCtx = { type:'jpyx', id:id };
+    __T.openFxModal(id, 'JPY');
     setVal('#jx_cur', row.cur); setVal('#jx_yen', yen == null ? row.amt : yen);
     setVal('#jx_rate',''); setVal('#jx_krw', row.krw || '');
     setVal('#jx_memo', row.memo || ''); setVal('#jx_date', date == null ? (row.date||'') : date);
     __T.saveJpyExchange();
     await delay(5);
   }
+  function dayIndex(date){
+    var ds = __T.tripDates(__T.cur());
+    for (var i=0;i<ds.length;i++) if (ds[i]===date) return i;
+    return 0;
+  }
   async function addItem(date, title, time){
-    close();
-    __T.editCtx = { type:'item', id:null, date:date };
+    __T.ui.day = dayIndex(date);
+    __T.openItemModal(null);
     setVal('#i_title',title); setVal('#i_time',time||'11:00'); setVal('#i_time_end','');
     setVal('#i_cat','sight'); setVal('#i_place',''); setVal('#i_memo',''); setVal('#i_map_url',''); setVal('#i_link_url','');
     __T.saveItem();
@@ -5910,8 +5916,8 @@ window.__T = {
   }
   async function editItem(date, id, title){
     var it = items(date).filter(function(x){ return x.id === id; })[0];
-    close();
-    __T.editCtx = { type:'item', id:id, date:date };
+    __T.ui.day = dayIndex(date);
+    __T.openItemModal(id);
     setVal('#i_title', title == null ? it.title : title); setVal('#i_time', it.t || '11:00');
     setVal('#i_time_end', it.end || ''); setVal('#i_cat', it.cat || 'etc');
     setVal('#i_place', it.place || ''); setVal('#i_memo', it.memo || '');
@@ -5920,8 +5926,7 @@ window.__T = {
     await delay(5);
   }
   async function addBook(title, price){
-    close();
-    __T.editCtx = { type:'book', id:null };
+    __T.openBookModal(null);
     setVal('#b_title',title); setVal('#b_price',price||'10000'); setVal('#b_cat','food');
     setVal('#b_date','2026-12-30'); setVal('#b_time',''); setVal('#b_end_time','');
     setVal('#b_cur','KRW'); setVal('#b_link_url',''); setVal('#b_link_label','');
@@ -5932,15 +5937,13 @@ window.__T = {
     return row.length ? row[row.length-1].id : null;
   }
   async function addCheck(gid, text){
-    close();
-    __T.editCtx = { type:'check', gid:gid, cid:null };
+    __T.openCheckItemModal(gid, null);
     setVal('#k_text', text);
     __T.saveCheckItem();
     await delay(5);
   }
   async function addMemo(title){
-    close();
-    __T.editCtx = { type:'memo', id:null };
+    __T.openMemoModal(null);
     setVal('#m_title', title); setVal('#m_body','본문');
     __T.saveMemo();
     await delay(5);
@@ -5948,8 +5951,7 @@ window.__T = {
     return row.length ? row[row.length-1].id : null;
   }
   async function addTrip(title, start, end){
-    close();
-    __T.editCtx = { type:'trip', id:null };
+    __T.openTripForm(null);
     setVal('#t_title',title); setVal('#t_sub',''); setVal('#t_start',start); setVal('#t_end',end); setVal('#t_memo','');
     __T.saveTrip();
     await delay(5);
@@ -6022,7 +6024,8 @@ window.__T = {
     var it2 = items('2026-12-30').filter(function(x){ return x.id === did; })[0];
     ok('일정 완료 체크 병합 유지', it2 && it2.done === true, it2 && it2.done);
     var cb4 = cloud();
-    __T.editCtx = { type:'item', date:D };
+    __T.ui.day = dayIndex(D);
+    __T.openItemModal(iid);
     __T.deleteItem(iid); await delay(5);
     merge(cb4);
     ok('일정 삭제 유지', !items(D).some(function(x){ return x.id === iid; }), items(D).length);
@@ -6035,7 +6038,7 @@ window.__T = {
     merge(cbk);
     ok('상세 추가 병합 유지', books().some(function(x){ return x.id === bid; }), books().length);
     var cbk2 = cloud();
-    __T.editCtx = { type:'book', id:bid };
+    __T.openBookModal(bid);
     setVal('#b_title','검증 지출 수정'); setVal('#b_price','22222'); setVal('#b_cat','food');
     setVal('#b_date','2026-12-30'); setVal('#b_time',''); setVal('#b_end_time','');
     setVal('#b_cur','KRW'); setVal('#b_link_url',''); setVal('#b_link_label',''); setVal('#b_span_from',''); setVal('#b_span_to','');
@@ -6075,7 +6078,7 @@ window.__T = {
     merge(cm);
     ok('메모 추가 병합 유지', memos().some(function(x){ return x.id === mid; }), memos().length);
     var cm2 = cloud();
-    __T.editCtx = { type:'memo', id:mid };
+    __T.openMemoModal(mid);
     setVal('#m_title','검증 메모 수정'); setVal('#m_body','본문2');
     __T.saveMemo(); await delay(5);
     merge(cm2);
