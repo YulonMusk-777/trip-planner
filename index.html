@@ -1249,7 +1249,7 @@ function fileKeepInfo(trip){
   if (!end) return null;
   var since = ymdGapDays(todayStr(), end);      /* 종료일로부터 지난 날 수 */
   return { end: end, daysSince: since, daysLeft: FILE_KEEP_DAYS - since,
-           ended: since > 0, expired: since > FILE_KEEP_DAYS };
+           ended: since > 0, expired: since >= FILE_KEEP_DAYS };
 }
 /* 끝난 지 30일이 지난 여행의 item.files만 비우고, 비운 파일 수를 돌려줘요 */
 function cleanupExpiredTripFiles(){
@@ -1274,7 +1274,7 @@ function fileKeepNotice(trip, it){
   if (!it || !Array.isArray(it.files) || !it.files.length) return '';
   var info = fileKeepInfo(trip);
   if (!info || !info.ended || info.expired) return '';
-  return '🗓️ 여행 종료 30일 후 파일 자동 정리 (' + (info.daysLeft <= 0 ? '오늘' : info.daysLeft + '일 남음') + ')';
+  return '🗓️ 여행 종료 30일 후 파일 자동 정리 (' + info.daysLeft + '일 남음)';
 }
 /* 일정 모달 첨부 영역의 안내 (30일 지난 여행이면 새 첨부가 정리된다는 것도 알려 줘요) */
 function itemFileNoteHtml(trip, it){
