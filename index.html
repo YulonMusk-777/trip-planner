@@ -1582,6 +1582,15 @@ function patchGrillpia(trips){
         if (!it.memo) it.memo = '성인 2명 · 자리+불판만 2,800엔(1,400엔×2)\n12/27까지 무료 취소 · 하나카드 가승인';
       });
     });
+    /* 그릴피아 예약 to-do도 예약 전 문구 그대로일 때만 완료로 */
+    (t.checkGroups || []).forEach(function(g){
+      (g.items || []).forEach(function(c){
+        if (!c || c.id !== 'cseed026' || c.done) return;
+        if (String(c.text || '') !== '그릴피아 19:00 2부 예약 (11/30 10시)') return;
+        c.done = true;
+        c.text = '그릴피아 19:00 2부 예약 완료 (No.2220265)';
+      });
+    });
   });
   if (changed){
     grillFixed = true;
