@@ -347,7 +347,14 @@ async function run(){
 }
 
 window.addEventListener('error', function(e){ (R.topErrors = R.topErrors || []).push(String(e.message)); });
-run().catch(function(e){
+if (location.search.indexOf('clean=1') >= 0){
+  /* 검증이 끝난 뒤 브라우저를 원래(씨앗) 상태로 되돌립니다 */
+  ['nayul_trip_planner_v1', 'nayul_trip_ui_v1', 'nayul_trip_unlocked_v1',
+   'nayul_trip_seed_restore_v1', 'nayul_trip_fx_seed_v1', 'nayul_trip_grill_fix_2220265_v1',
+   'nayul_trip_yutaka_seed_v1'].forEach(function(k){ try { localStorage.removeItem(k); } catch(e){} });
+  document.getElementById('out').textContent = 'cleaned';
+  window.__DONE = true;
+} else run().catch(function(e){
   check('테스트 실행', false, String(e && e.stack || e));
   w('=== ' + R.pass + ' / ' + (R.pass + R.fail) + ' PASS (중단) ===', 't');
   window.__RESULT = R; window.__DONE = true;
