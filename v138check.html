@@ -92,11 +92,13 @@ async function boot(){
   localStorage.removeItem('nayul_trip_ui_v1');
   localStorage.removeItem('nayul_trip_unlocked_v1');
   fr.src = './index.html?check=138&t=' + Date.now();
-  await waitFor(() => D() && D().querySelector('#lockInput'), 12000, 'lock form');
+  /* 잠금 스크립트가 준비되어 showLock()이 불린 뒤에 넣어야 submit 핸들러가 잡혀요 */
+  await waitFor(() => D() && D().documentElement.classList.contains('lock-on'), 20000, 'lock ready');
   const inp = D().querySelector('#lockInput');
   inp.value = PW;
   inp.dispatchEvent(new (W().Event)('input', { bubbles: true }));
   D().querySelector('#lockForm button[type=submit]').click();
+  await waitFor(() => D().querySelector('#lockOverlay').classList.contains('hidden'), 20000, 'unlock');
   await waitFor(() => days().length > 0, 20000, 'app render');
   await sleep(500);
 }
