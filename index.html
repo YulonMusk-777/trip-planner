@@ -183,6 +183,64 @@
   .addrow{width:100%;margin-top:2px;border:1px dashed var(--line);background:#F7FAFF;color:var(--ink2);
     font:inherit;font-size:12.5px;font-weight:700;padding:10px;border-radius:11px;cursor:pointer}
   .addrow:hover{border-color:#B9CEEC}
+  /* ---------- 24시간 원형 시간표 ---------- */
+  .clockcard{background:var(--glass);border:1px solid var(--glass-edge);border-radius:16px;
+    -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+    box-shadow:var(--glass-shadow), var(--glass-inset);padding:10px 12px 12px;margin:2px 0 12px}
+  .clockhead{display:flex;align-items:center;gap:7px;min-width:0}
+  .clockhead h3{margin:0;font-size:13.2px;font-weight:800;letter-spacing:-.018em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .clocktoggle{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;border:1px solid var(--glass-edge);
+    background:rgba(255,255,255,.78);color:var(--ink2);font:inherit;font-size:10.8px;font-weight:800;letter-spacing:-.01em;
+    padding:4px 8px;border-radius:999px;cursor:pointer;line-height:1.2}
+  .clocktoggle svg{width:10.5px;height:10.5px;stroke:currentColor;stroke-width:2.6;fill:none;transition:transform .18s}
+  .clockcard.open .clocktoggle svg{transform:rotate(180deg)}
+  .clockbody{margin-top:4px}
+  .clockbody.hide{display:none}
+  .clockfig{display:flex;justify-content:center;padding:1px 0 3px}
+  .clockfig svg{display:block;width:100%;max-width:266px;height:auto;overflow:visible}
+  .clist{display:flex;flex-direction:column;gap:1px;margin:1px 0 7px}
+  .citem{display:grid;grid-template-columns:7px 96px 1fr;align-items:center;gap:7px;border:0;background:none;font:inherit;
+    padding:4.5px 5px;border-radius:9px;cursor:pointer;text-align:left;min-width:0}
+  .citem:hover{background:rgba(232,241,255,.9)}
+  .citem:active{background:#DFEBFF}
+  .citem .cdot{width:7px;height:7px;border-radius:50%;background:var(--cc,#64748B);box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+  .citem .ctime{font-size:11.3px;font-weight:800;color:var(--ink);letter-spacing:-.025em;white-space:nowrap}
+  .citem .ctime.est{color:var(--ink2)}
+  .citem .ctitle{font-size:11.8px;font-weight:600;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .citem.is-done .ctitle{color:#93A2B8;text-decoration:line-through;text-decoration-thickness:1px}
+  .clocknote{margin:2px 0 6px;font-size:11px;font-weight:600;color:var(--ink3);word-break:keep-all}
+  .cgaphead{display:flex;align-items:center;gap:5px;font-size:10.6px;font-weight:800;color:var(--ink3);letter-spacing:-.01em;margin:0 0 5px}
+  .cgaphead .cn{display:inline-flex;align-items:center;justify-content:center;min-width:14px;height:14px;padding:0 4px;border-radius:999px;
+    background:#E8F1FF;color:#2B70FF;font-size:9.6px;font-weight:800}
+  .cgaps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;padding-bottom:2px}
+  .cgaps::-webkit-scrollbar{display:none}
+  .gapchip{flex:0 0 auto;scroll-snap-align:start;border:1px dashed rgba(43,112,255,.45);background:rgba(232,241,255,.66);
+    color:#1D4ED8;font:inherit;border-radius:10px;padding:5px 9px 6px;cursor:pointer;text-align:left;line-height:1.15;transition:.15s}
+  .gapchip:hover{background:rgba(219,233,255,.95);border-color:rgba(43,112,255,.7)}
+  .gapchip b{display:block;font-size:11.2px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+  .gapchip em{display:block;font-style:normal;font-size:9.6px;font-weight:700;color:#5B8DEF;margin-top:2px;white-space:nowrap}
+  .clockhint{margin:6px 0 0;font-size:10px;font-weight:600;color:var(--ink3);letter-spacing:-.01em}
+  @media (max-width:379px){
+    .citem{grid-template-columns:7px 88px 1fr;gap:6px}
+    .clockfig svg{max-width:236px}
+  }
+  /* PC 넓은 화면: 시계를 왼쪽에 두고 정보를 옆에 */
+  @media (min-width:820px){
+    .clockcard{padding:12px 16px 14px}
+    .clockhead h3{font-size:14px}
+    .clockbody{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto;
+      gap:4px 22px;align-items:start;margin-top:6px}
+    .clockfig{grid-column:1;grid-row:1 / span 4;align-self:center;padding:0}
+    .clockfig svg{max-width:308px}
+    .clist{grid-column:2;grid-row:1;margin:2px 0 8px}
+    .clocknote{grid-column:2;grid-row:1;margin:2px 0 8px}
+    .cgaphead{grid-column:2;grid-row:2}
+    .cgaps{grid-column:2;grid-row:3;flex-wrap:wrap;overflow:visible}
+    .clockhint{grid-column:2;grid-row:4;margin-top:2px}
+    .citem{padding:5px 6px}
+    .citem .ctime{font-size:12px}
+    .citem .ctitle{font-size:12.4px}
+  }
   /* ---------- reservations ---------- */
   .hero{background:radial-gradient(120% 130% at 100% 0%, rgba(59,130,246,.45) 0%, rgba(59,130,246,0) 62%), linear-gradient(135deg,#152352,#1E3A8A);color:#fff;border-radius:18px;padding:15px 17px;margin:4px 0 14px;
     box-shadow:0 8px 22px rgba(23,37,84,.26)}
@@ -675,7 +733,7 @@
   <form class="lock-card" id="lockForm" autocomplete="off" novalidate>
     <img class="lock-icon" src="./icon-192.png?v=2" alt="" onerror="this.style.display='none'" />
     <h1 class="lock-title" id="lockTitle">여행 플래너</h1>
-    <p class="lock-sub">공유 받은 분만 들어올 수 있어요 🔒<br />비밀번호를 입력해 주세요</p>
+    <p class="lock-sub">공유받은 분만 들어올 수 있어요 🔒<br />비밀번호를 입력해 주세요</p>
     <input class="lock-input" id="lockInput" type="password"
            placeholder="비밀번호" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="입장 비밀번호" />
     <div class="lock-err" id="lockErr" role="alert"></div>
@@ -982,7 +1040,15 @@ var SB_KEY = 'sb_publishable_qq7YGFGCz93ktywQbkccjw_c5XAOQe4';
 function $(s){ return document.querySelector(s); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-function won(s){ return String(s == null ? '' : s).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+/* 천 단위 쉼표 — 소수점이 있으면 정수부에만 넣고 소수부는 그대로 둡니다
+   (8.3279 → 8.3279, 1234.5678 → 1,234.5678, 8.3,279 같은 잘못된 값도 바로잡아요) */
+function won(s){
+  var str = String(s == null ? '' : s);
+  var dot = str.indexOf('.');
+  var ip = dot >= 0 ? str.slice(0, dot) : str;
+  var dp = dot >= 0 ? '.' + str.slice(dot + 1).replace(/,/g, '') : '';
+  return ip.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + dp;
+}
 function num(v){ return Number(String(v == null ? '' : v).replace(/[^0-9]/g, '')) || 0; }
 /* 외화 금액·환율처럼 소수점 2자리까지 쓰는 숫자 (원화는 num()으로 정수만) */
 function numDec(v){
@@ -1095,7 +1161,36 @@ function todayStr(){ return ymd(new Date()); }
 
 /* ================= 저장소 ================= */
 var db = null;
-var ui = { tab:'plan', day:0, openBookId:null, fxCur:'ALL' };
+var UI_KEY = 'nayul_trip_ui_v1';   /* 마지막으로 보던 탭·Day·환전 필터·시간표 접힘을 기억해요 */
+var TABS = ['plan','book','fx','check'];
+var ui = { tab:'plan', day:0, openBookId:null, fxCur:'ALL', clockOpen:true };
+function loadUiPrefs(){
+  var o = null;
+  try { o = JSON.parse(localStorage.getItem(UI_KEY) || 'null'); } catch(e){ o = null; }
+  if (!o || typeof o !== 'object') return;
+  if (TABS.indexOf(o.tab) >= 0) ui.tab = o.tab;
+  if (typeof o.day === 'number' && isFinite(o.day) && o.day >= 0) ui.day = Math.floor(o.day);
+  if (typeof o.fxCur === 'string' && o.fxCur){
+    if (o.fxCur === 'ALL') ui.fxCur = 'ALL';
+    else for (var i = 0; i < FX_CURS.length; i++) if (FX_CURS[i].code === o.fxCur){ ui.fxCur = o.fxCur; break; }
+  }
+  if (typeof o.clockOpen === 'boolean') ui.clockOpen = o.clockOpen;
+}
+function saveUiPrefs(){
+  try {
+    localStorage.setItem(UI_KEY, JSON.stringify({ tab: ui.tab, day: ui.day, fxCur: ui.fxCur, clockOpen: ui.clockOpen !== false }));
+  } catch(e){}
+}
+/* 주소 뒤 #book 처럼 탭이 붙어 있으면 그 탭으로 열어요 */
+function applyHashTab(){
+  var h = String(location.hash || '').replace(/^#/, '');
+  if (TABS.indexOf(h) >= 0) ui.tab = h;
+}
+function syncHashTab(){
+  var h = '#' + ui.tab;
+  if (location.hash === h) return;
+  try { history.replaceState(null, '', h); } catch(e){ location.hash = ui.tab; }
+}
 var editCtx = {};
 var itemMapState = { auto:'', manual:false };
 var cloudCred = null;
@@ -1322,7 +1417,7 @@ function renderDays(trip, dates){
 }
 
 function timeHtml(it){
-  return esc(it.t) + (it.end ? '<span class="tend">~' + esc(it.end) + '</span>' : '');
+  return esc(it.t) + (it.end ? '<span class="tend">–' + esc(it.end) + '</span>' : '');
 }
 
 function itemRowHtml(it, date){
@@ -1360,14 +1455,187 @@ function itemRowHtml(it, date){
     '</div></div>';
 }
 
+/* ================= 24시간 원형 시간표 ================= */
+var CK = { R0:56, R1:88, C:120 };   /* 도넛 띠 안·밖 반지름과 중심 (viewBox 240 기준) */
+
+function hmMin(v){ var p = parseTime(v); return p ? (+p.slice(0,2)) * 60 + (+p.slice(3,5)) : null; }
+function minHm(m){ m = ((Math.round(m) % 1440) + 1440) % 1440; return pad2(Math.floor(m/60)) + ':' + pad2(m%60); }
+function clockEndLabel(m){ return m === 1440 ? '24:00' : minHm(m); }
+function clockDur(m){
+  m = Math.round(m);
+  var h = Math.floor(m/60), r = m % 60;
+  if (h && r) return h + '시간 ' + r + '분';
+  if (h) return h + '시간';
+  return r + '분';
+}
+/* 일정들을 시계 조각으로 — 종료 시간이 없으면 1시간, 자정을 넘기면 두 조각으로 나눠요 */
+function clockSlots(arr){
+  var items = [], slots = [];
+  arr.forEach(function(it){
+    var s = hmMin(it.t);
+    if (s == null) return;
+    var eEnd = it.end ? hmMin(it.end) : null;
+    var approx = eEnd == null;
+    var e = approx ? s + 60 : eEnd;
+    if (e <= s) e += 1440;                 /* 자정을 넘겨 끝나는 일정 */
+    if (e - s > 1440) e = s + 1440;        /* 하루를 넘는 값은 하루로 잘라요 */
+    var o = { it: it, s: s, e: e, approx: approx, slots: [] };
+    var cuts = [s], k;
+    for (k = 1440; k < e; k += 1440) cuts.push(k);
+    cuts.push(e);
+    for (var i = 0; i < cuts.length - 1; i++){
+      var a = cuts[i] % 1440;
+      var b = cuts[i+1];
+      b = (b % 1440 === 0) ? 1440 : b % 1440;
+      var sl = { a: a, b: b, o: o };
+      o.slots.push(sl);
+      slots.push(sl);
+    }
+    items.push(o);
+  });
+  /* 같은 시간에 겹치는 일정은 안쪽으로 한 칸씩 비켜 그려요 */
+  slots.sort(function(x, y){ return x.a - y.a || x.b - y.b; });
+  var lanes = [];
+  slots.forEach(function(sl){
+    var L = 0;
+    while (L < lanes.length && lanes[L] > sl.a) L++;
+    sl.lane = L;
+    lanes[L] = sl.b;
+  });
+  return { items: items, slots: slots, lanes: Math.max(1, lanes.length) };
+}
+/* 하루 중 비어 있는 시간 — 자정을 걸쳐 이어지는 빈 시간은 하나로 합쳐요 */
+function clockFree(items){
+  var occ = [];
+  items.forEach(function(o){
+    if (o.e <= 1440) occ.push([o.s, o.e]);
+    else { occ.push([o.s, 1440]); occ.push([0, o.e - 1440]); }
+  });
+  occ.sort(function(a, b){ return a[0] - b[0]; });
+  var merged = [];
+  occ.forEach(function(r){
+    var last = merged[merged.length-1];
+    if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]);
+    else merged.push([r[0], r[1]]);
+  });
+  var busy = 0;
+  merged.forEach(function(r){ busy += r[1] - r[0]; });
+  var gaps = [], cur = 0;
+  merged.forEach(function(r){
+    if (r[0] > cur) gaps.push({ s: cur, e: r[0], wrap: false });
+    cur = Math.max(cur, r[1]);
+  });
+  if (cur < 1440) gaps.push({ s: cur, e: 1440, wrap: false });
+  if (gaps.length >= 2 && gaps[0].s === 0 && gaps[gaps.length-1].e === 1440){
+    var first = gaps.shift(), last = gaps.pop();
+    gaps.push({ s: last.s, e: first.e, wrap: true });
+  }
+  gaps.forEach(function(g){ g.dur = g.wrap ? (1440 - g.s) + g.e : g.e - g.s; });
+  return { gaps: gaps.filter(function(g){ return g.dur >= 30; }), busy: busy, free: 1440 - busy };
+}
+function clockXY(r, deg){
+  var a = (deg - 90) * Math.PI / 180;
+  return [CK.C + r * Math.cos(a), CK.C + r * Math.sin(a)];
+}
+function clockPt(r, deg){ var p = clockXY(r, deg); return p[0].toFixed(2) + ' ' + p[1].toFixed(2); }
+function clockSector(a0, a1, r0, r1){
+  var span = a1 - a0;
+  if (span <= 0.02) return '';
+  if (span >= 359.9) return clockSector(a0, a0 + 179.98, r0, r1) + ' ' + clockSector(a0 + 179.98, a0 + 359.96, r0, r1);
+  var lg = span > 180 ? 1 : 0;
+  return 'M' + clockPt(r1, a0) +
+    'A' + r1 + ' ' + r1 + ' 0 ' + lg + ' 1 ' + clockPt(r1, a1) +
+    'L' + clockPt(r0, a1) +
+    'A' + r0 + ' ' + r0 + ' 0 ' + lg + ' 0 ' + clockPt(r0, a0) + 'Z';
+}
+function clockSvgHtml(data, dayNo, summary, label){
+  var band = CK.R1 - CK.R0, laneH = band / data.lanes, out = [];
+  out.push('<circle cx="120" cy="120" r="52" fill="#FFFFFF" fill-opacity=".72"/>');
+  out.push('<circle cx="120" cy="120" r="' + ((CK.R0 + CK.R1) / 2) + '" fill="none" stroke="#E7EFFC" stroke-width="' + band + '"/>');
+  /* 1시간마다 눈금 — 6시간 단위는 조금 진하게 */
+  for (var h = 0; h < 24; h++){
+    var d = h * 15, t1 = clockXY(90, d), t2 = clockXY(h % 6 === 0 ? 95 : 93.5, d);
+    out.push('<line x1="' + t1[0].toFixed(1) + '" y1="' + t1[1].toFixed(1) + '" x2="' + t2[0].toFixed(1) + '" y2="' + t2[1].toFixed(1) +
+      '" stroke="' + (h % 6 === 0 ? '#B4CBEE' : '#D8E4F6') + '" stroke-width="' + (h % 6 === 0 ? 1.3 : 0.8) + '" stroke-linecap="round"/>');
+  }
+  /* 일정 조각 */
+  data.slots.forEach(function(sl){
+    var o = sl.o, c = catOf(o.it.cat);
+    var r1 = CK.R1 - sl.lane * laneH - (data.lanes > 1 ? 0.8 : 0);
+    var r0 = Math.max(CK.R0, r1 - laneH + (data.lanes > 1 ? 1.6 : 0));
+    r1 = Math.round(r1 * 100) / 100;
+    r0 = Math.round(r0 * 100) / 100;
+    var a0 = sl.a / 4, a1 = sl.b / 4;
+    var d = clockSector(a0, a1, r0, r1);
+    if (!d) return;
+    out.push('<path d="' + d + '" fill="' + c.color + '" fill-opacity="' + (o.approx ? .52 : .9) + '" stroke="#FFFFFF" stroke-width="1.1" stroke-linejoin="round"/>');
+    if (o.approx){
+      var p1 = clockXY(r0, a1), p2 = clockXY(r1, a1);
+      out.push('<line x1="' + p1[0].toFixed(1) + '" y1="' + p1[1].toFixed(1) + '" x2="' + p2[0].toFixed(1) + '" y2="' + p2[1].toFixed(1) +
+        '" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="2 2.2" stroke-linecap="round"/>');
+    }
+  });
+  /* 시각 숫자 (12시 방향이 00, 시계 방향으로 1~23) */
+  for (var hh = 0; hh < 24; hh++){
+    var p = clockXY(103, hh * 15), major = hh % 6 === 0;
+    out.push('<text x="' + p[0].toFixed(1) + '" y="' + (p[1] + (major ? 2.9 : 2.5)).toFixed(1) + '" text-anchor="middle"' +
+      ' font-size="' + (major ? 8.4 : 7) + '" font-weight="' + (major ? 800 : 700) + '"' +
+      ' fill="' + (major ? '#43536D' : '#95A5BA') + '">' + (hh === 0 ? '00' : hh) + '</text>');
+  }
+  out.push('<text x="120" y="116" text-anchor="middle" font-size="11.4" font-weight="800" fill="#162033" letter-spacing="-.3">Day ' + dayNo + '</text>');
+  out.push('<text x="120" y="129.5" text-anchor="middle" font-size="7.2" font-weight="700" fill="#7C8CA4">' + esc(summary) + '</text>');
+  return '<svg viewBox="0 0 240 240" role="img" aria-label="' + esc(label) + '">' + out.join('') + '</svg>';
+}
+function renderClockHtml(trip, date, arr){
+  var data = clockSlots(arr);
+  var free = clockFree(data.items);
+  var open = ui.clockOpen !== false;
+  var dayNo = ui.day + 1;
+  var summary = data.items.length ? ('일정 ' + data.items.length + ' · 여유 ' + clockDur(free.free)) : '하루가 비어 있어요';
+  var label = 'Day ' + dayNo + ' 24시간 원형 시간표. 일정 ' + data.items.length + '개, 비어 있는 시간 ' + clockDur(free.free) + '.';
+  var html = '<section class="clockcard' + (open ? ' open' : '') + '">' +
+    '<div class="clockhead"><h3>🕒 24시간 원형 시간표</h3>' +
+    '<button type="button" class="clocktoggle" data-act="clock-toggle" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="clockBody">' +
+    (open ? '접기' : '펼치기') + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>' +
+    '<div class="clockbody' + (open ? '' : ' hide') + '" id="clockBody">' +
+    '<div class="clockfig">' + clockSvgHtml(data, dayNo, summary, label) + '</div>';
+  if (!data.items.length){
+    html += '<p class="clocknote">아직 일정이 없어 이 날은 비어 있어요. 아래에서 첫 일정을 추가해 보세요.</p>';
+  } else {
+    html += '<div class="clist">' + data.items.map(function(o){
+      var c = catOf(o.it.cat);
+      var sep = o.approx ? '~' : '–';
+      var tid = minHm(o.s) + sep + clockEndLabel(o.e);
+      return '<button type="button" class="citem' + (o.it.done ? ' is-done' : '') + '" data-act="clock-item" data-id="' + esc(o.it.id) + '" style="--cc:' + c.color + '">' +
+        '<span class="cdot"></span>' +
+        '<span class="ctime' + (o.approx ? ' est' : '') + '">' + tid + '</span>' +
+        '<span class="ctitle">' + esc(o.it.title || '일정') + '</span></button>';
+    }).join('') + '</div>';
+  }
+  if (free.gaps.length){
+    html += '<div class="cgaphead">🕳 비어 있는 시간<span class="cn">' + free.gaps.length + '</span></div>' +
+      '<div class="cgaps">' + free.gaps.map(function(g){
+        var sTxt = minHm(g.s), eTxt = clockEndLabel(g.e);
+        var endForForm = g.e >= 1440 ? '00:00' : minHm(g.e);
+        return '<button type="button" class="gapchip" data-act="clock-gap" data-start="' + sTxt + '" data-end="' + endForForm + '">' +
+          '<b>' + sTxt + '–' + eTxt + '</b><em>' + clockDur(g.dur) + '</em></button>';
+      }).join('') + '</div>' +
+      '<p class="clockhint">빈 시간을 누르면 그 시간으로 일정을 바로 추가할 수 있어요</p>';
+  } else {
+    html += '<p class="clockhint">하루 24시간이 모두 일정으로 꽉 차 있어요</p>';
+  }
+  html += '</div></section>';
+  return html;
+}
+
 function renderPlan(trip, dates){
   var date = dates[ui.day];
   if (!date) return '<div class="empty"><b>여행 날짜를 먼저 정해 주세요</b>여행 정보를 수정하면 Day 탭이 만들어져요.</div>';
   var d = parseYmd(date);
   var head = (trip.heads && trip.heads[date]) || '';
-  var html = '<div class="dayhead"><h2>Day ' + (ui.day+1) + ' · ' + (d.getMonth()+1) + '/' + d.getDate() + ' ' + DOW[d.getDay()] + '</h2>' +
-    '<button class="dhead" data-act="day-head">' + (head ? esc(head) + ' ✎' : '일정 제목 +') + '</button></div>';
   var arr = (trip.itinerary[date] || []).slice().sort(byTime);
+  var html = renderClockHtml(trip, date, arr) + '<div class="dayhead"><h2>Day ' + (ui.day+1) + ' · ' + (d.getMonth()+1) + '/' + d.getDate() + ' ' + DOW[d.getDay()] + '</h2>' +
+    '<button class="dhead" data-act="day-head">' + (head ? esc(head) + ' ✎' : '일정 제목 +') + '</button></div>';
   if (!arr.length){
     html += '<div class="empty"><b>아직 일정이 없어요</b>아래 버튼으로 이 날의 첫 일정을 추가해 보세요.</div>';
   } else {
@@ -2267,7 +2535,7 @@ function updateTripDayHint(){
   if (!s || !e || !hint) return;
   var ds = tripDates({ start: s.value, end: e.value });
   if (!ds.length){ hint.textContent = '종료일이 시작일보다 빠를 수 없어요.'; return; }
-  if (ds.length > 62){ hint.textContent = '여행 기간은 60일까지 만들 수 있어요.'; return; }
+  if (ds.length > 62){ hint.textContent = '여행 기간은 62일까지 만들 수 있어요.'; return; }
   hint.textContent = 'Day 1 ~ Day ' + ds.length + ' · ' + Math.max(0, ds.length-1) + '박 ' + ds.length + '일로 자동 구성돼요.';
 }
 
@@ -2281,7 +2549,7 @@ function saveTrip(){
   if (!start || !end){ showErr('t_err', '시작일과 종료일을 입력해 주세요.'); return; }
   if (end < start){ showErr('t_err', '종료일이 시작일보다 빠를 수 없어요.'); return; }
   var ds = tripDates({ start: start, end: end });
-  if (ds.length > 62){ showErr('t_err', '여행 기간은 60일까지 만들 수 있어요.'); return; }
+  if (ds.length > 62){ showErr('t_err', '여행 기간은 62일까지 만들 수 있어요.'); return; }
 
   if (editCtx.id){
     var t = db.trips.filter(function(x){ return x.id === editCtx.id; })[0];
@@ -2322,6 +2590,7 @@ function deleteTrip(id){
 function pickTrip(id){
   db.currentId = id;
   ui.day = 0; ui.tab = 'plan'; ui.openBookId = null;
+  saveUiPrefs(); syncHashTab();
   persist(); render(); closeSheet();
 }
 
@@ -2331,7 +2600,7 @@ function itemsOf(trip, date){
   return trip.itinerary[date];
 }
 
-function openItemModal(id){
+function openItemModal(id, pre){
   var trip = cur(), dates = tripDates(trip), date = dates[ui.day];
   if (!date){ appAlert('먼저 여행 날짜를 정해 주세요.'); return; }
   var arr = itemsOf(trip, date);
@@ -2354,6 +2623,9 @@ function openItemModal(id){
     return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="pick-cat" data-cat="' + k + '"' +
       ' style="' + (on ? 'border-color:' + c.color + ';color:' + c.color + ';background:' + c.bg : '') + '">' + c.icon + '<span>' + c.label + '</span></button>';
   }).join('');
+  /* 빈 시간 칩에서 열면 그 시작·종료 시간을 미리 채워 둡니다 */
+  var startVal = it ? it.t : (pre && pre.time ? parseTime(pre.time) || defTime : defTime);
+  var endVal = it ? (it.end || '') : (pre && pre.end ? parseTime(pre.end) || '' : '');
   var mapVal = it ? (it.mapUrl || (it.map ? mapUrl(it.map) : '')) : '';
   itemMapState = { auto: mapVal, manual: false, off: false };
 
@@ -2363,9 +2635,9 @@ function openItemModal(id){
       '<label class="fl">시간 (24시간 · 직접 입력)</label>' +
       '<div class="two">' +
         '<div><label class="fl sublabel" for="i_time">시작 시간</label>' +
-          '<input id="i_time" class="in time-in" inputmode="numeric" placeholder="09:00" maxlength="5" autocomplete="off" value="' + esc(it ? it.t : defTime) + '"></div>' +
+          '<input id="i_time" class="in time-in" inputmode="numeric" placeholder="09:00" maxlength="5" autocomplete="off" value="' + esc(startVal) + '"></div>' +
         '<div><label class="fl sublabel" for="i_time_end">종료 시간 <span class="opt">선택</span></label>' +
-          '<input id="i_time_end" class="in time-in" inputmode="numeric" placeholder="10:00" maxlength="5" autocomplete="off" value="' + esc(it ? (it.end || '') : '') + '"></div>' +
+          '<input id="i_time_end" class="in time-in" inputmode="numeric" placeholder="10:00" maxlength="5" autocomplete="off" value="' + esc(endVal) + '"></div>' +
       '</div>' +
       '<div class="hint">시작 시간만 적어도 되고, 끝나는 시간을 알면 함께 적어 두세요. (예: 09:00 ~ 10:30)</div>' +
       '<label class="fl" for="i_title">제목</label>' +
@@ -2389,7 +2661,7 @@ function openItemModal(id){
         '<label class="fl" for="i_link_label">링크</label>' +
         '<input id="i_link_label" class="in" placeholder="링크 이름 (예: 티켓 링크)" value="' + esc(it && it.link ? (it.link.label || '') : '') + '" maxlength="30">' +
         '<input id="i_link_url" class="in" style="margin-top:6px" placeholder="https://" value="' + esc(it && it.link ? (it.link.url || '') : '') + '">' +
-        '<label class="ckline"><input type="checkbox" id="i_overnight"' + (it && it.overnight ? ' checked' : '') + '> 숙박 표시로 간단하게 보이기</label>' +
+        '<label class="ckline"><input type="checkbox" id="i_overnight"' + (it && it.overnight ? ' checked' : '') + '> 숙박으로 표시하고 간단히 보기</label>' +
       '</div></details>' +
       '<div class="err" id="i_err"></div>' +
       '<div class="sheet-acts">' +
@@ -2905,8 +3177,8 @@ function openBookModal(id){
       '<label class="fl">카테고리</label>' +
       '<div class="chips cats" id="b_cats">' + chips + '</div>' +
       '<input type="hidden" id="b_cat" value="' + selCat + '">' +
-      '<label class="fl" for="b_vendor">업체 요약 (선택)</label>' +
-      '<input id="b_vendor" class="in" placeholder="예 : 대한항공" value="' + esc(b ? (b.vendor || '') : '') + '" maxlength="60">' +
+      '<label class="fl" for="b_vendor">업체·구매처 (선택)</label>' +
+      '<input id="b_vendor" class="in" placeholder="예: 대한항공" value="' + esc(b ? (b.vendor || '') : '') + '" maxlength="60">' +
       '<label class="fl" for="b_date">날짜</label>' +
       '<input id="b_date" class="in" type="date" value="' + esc(when.date) + '">' +
       '<div class="two">' +
@@ -3135,7 +3407,7 @@ function openFxModal(id, curDefault){
   }).join('');
   setSheet(sheetHead(x ? '환전 수정' : '환전 추가') +
     '<form id="jpyxForm">' +
-      '<p class="note" style="margin:0 0 2px">바깼 외화와 환율(또는 원화)을 적으면 나머지는 자동으로 계산돼요. 환전 내역은 여행과 상관없이 모든 여행에서 함께 써요.</p>' +
+      '<p class="note" style="margin:0 0 2px">바꾼 외화와 환율(또는 원화)을 적으면 나머지는 자동으로 계산돼요. 환전 내역은 여행과 상관없이 모든 여행에서 함께 써요.</p>' +
       '<label class="fl">통화</label>' +
       '<div class="chips" id="fx_curs">' + chips + '</div>' +
       '<input type="hidden" id="jx_cur" value="' + esc(cur) + '">' +
@@ -3144,7 +3416,7 @@ function openFxModal(id, curDefault){
       '<label class="fl" for="jx_rate" id="jx_rate_label">환율 (' + base + fxUnit(cur) + '당 원)</label>' +
       '<input id="jx_rate" class="in" inputmode="decimal" autocomplete="off" placeholder="' + fxRatePlaceholder(cur) + '" value="' + esc(rate0) + '">' +
       '<div class="hint" id="jx_hint">외화와 환율을 적으면 원화가, 외화와 원화를 적으면 환율이 자동으로 채워져요.</div>' +
-      '<label class="fl" for="jx_krw">바깼 원화 (원)</label>' +
+      '<label class="fl" for="jx_krw">바꾼 원화 (원)</label>' +
       '<input id="jx_krw" class="in" inputmode="numeric" autocomplete="off" placeholder="예: 460,000" value="' + esc(krw0 ? won(String(krw0)) : '') + '">' +
       '<div class="hint">원화 금액은 평균 환율 계산에 쓰여요.</div>' +
       '<label class="fl" for="jx_memo">메모 (선택)</label>' +
@@ -3691,7 +3963,7 @@ async function doCloudLogin(){
       p_init_data: cloudPayload()
     });
     if (!res || !res.ok){
-      showErr('sb_err', '이미 있는 아이디인데 PIN 번호가 달라요.');
+      showErr('sb_err', '이미 있는 아이디인데 PIN이 달라요.');
       btn.disabled = false; btn.textContent = '연결하고 동기화하기';
       return;
     }
@@ -3784,8 +4056,14 @@ function handleAct(a){
   var act = a.dataset.act;
   switch (act){
     case 'close': requestClose(); break;
-    case 'day': ui.day = +a.dataset.day; render(); window.scrollTo({ top:0, behavior:'smooth' }); break;
-    case 'tab': ui.tab = a.dataset.tab; render(); window.scrollTo({ top:0, behavior:'smooth' }); break;
+    case 'day': ui.day = +a.dataset.day; saveUiPrefs(); render(); window.scrollTo({ top:0, behavior:'smooth' }); break;
+    case 'tab': ui.tab = a.dataset.tab; saveUiPrefs(); syncHashTab(); render(); window.scrollTo({ top:0, behavior:'smooth' }); break;
+    case 'clock-toggle':
+      ui.clockOpen = (ui.clockOpen === false); saveUiPrefs();
+      renderPlanOnly(cur(), tripDates(cur()));
+      break;
+    case 'clock-item': openItemModal(a.dataset.id); break;
+    case 'clock-gap': openItemModal(null, { time: a.dataset.start, end: a.dataset.end }); break;
     case 'done': toggleDone(a.dataset.id); break;
     case 'item-add': openItemModal(null); break;
     case 'item-edit': openItemModal(a.dataset.id); break;
@@ -3834,7 +4112,7 @@ function handleAct(a){
     case 'pick-fx-spend-cur': pickFxSpendCur(a.dataset.cur); break;
     case 'fx-use-open': openTripBookEdit(a.dataset.trip, a.dataset.id); break;
     case 'pick-fx-cur': pickFxCur(a.dataset.cur); break;
-    case 'fx-filter': ui.fxCur = a.dataset.cur; render(); break;
+    case 'fx-filter': ui.fxCur = a.dataset.cur; saveUiPrefs(); render(); break;
     case 'jpyspend-add': openJpySpendModal(null); break;
     case 'jpyspend-edit': openJpySpendModal(a.dataset.id); break;
     case 'pick-jpyspend-cat': pickJpySpendCat(a.dataset.cat); break;
@@ -3996,9 +4274,11 @@ function bindEvents(){
 function init(){
   if (!window.__TRIP_SEED) return;   /* 잠금이 풀려 데이터가 복호화되기 전에는 아무것도 그리지 않아요 (아래에서 다시 호출) */
   db = loadDB();
+  loadUiPrefs();      /* 새로고침해도 마지막에 보던 탭·Day로 열려요 */
+  applyHashTab();
   bindEvents();
-  if (db.trips.length) ui.day = 0;
   render();
+  syncHashTab();
   updateSyncBadge();
 }
 
