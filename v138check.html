@@ -273,7 +273,11 @@ async function run(){
 
   /* ================= C. 일정 모달 상세 항목 순서 바꾸기 ================= */
   w('— 일정 모달 상세 항목 ↑/↓', 't');
-  D().querySelector('[data-act="item-edit"][data-id="it-ticket"]').click();
+  D().querySelector('#days .day[data-day="0"]').click();
+  await sleep(500);
+  const ob = D().querySelector('[data-act="item-edit"][data-id="it-ticket"]');
+  check('일정 카드 찾음', !!ob);
+  if (ob) ob.click();
   await waitFor(() => sheetOpen() && D().querySelector('#i_kvRows'), 6000, 'item modal');
   await sleep(400);
   const kv = () => [...D().querySelectorAll('#i_kvRows .kvrow')];
