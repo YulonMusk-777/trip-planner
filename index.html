@@ -5768,7 +5768,7 @@ function handleAct(a){
     case 'pick-book-cur': pickBookCur(a.dataset.cur); break;
     case 'kv-add': {
       var box = $('#kvRows');
-      if (box){ box.insertAdjacentHTML('beforeend', kvRowHtml('', '')); var ins = box.querySelectorAll('.k'); if (ins.length) ins[ins.length-1].focus(); }
+      if (box){ box.insertAdjacentHTML('beforeend', kvRowHtml('', '', true)); var ins = box.querySelectorAll('.k'); if (ins.length) ins[ins.length-1].focus(); }
       break;
     }
     case 'ikv-add': {
