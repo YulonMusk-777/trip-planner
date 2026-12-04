@@ -626,13 +626,18 @@
   .hint{font-size:11.8px;color:var(--ink3);font-weight:600;margin-top:7px;line-height:1.55}
   .err{color:#C2410C;font-size:12px;font-weight:800;min-height:15px;margin-top:8px;line-height:1.4}
   .sheet-acts{display:flex;gap:8px;margin-top:12px}
-  .kvrow{display:grid;grid-template-columns:86px 1fr 30px;gap:6px;margin-bottom:6px}
-  /* 일정 모달의 상세 항목 줄 — 항목/내용을 그대로 두고 ↑ ↓ 로 순서를 바꿔요 */
-  .kvrow.ord{grid-template-columns:74px minmax(0,1fr) 30px 30px 30px;gap:5px}
-  .kord{border:1px solid var(--line);background:#EEF4FF;border-radius:8px;color:#2B70FF;font:inherit;font-size:13px;font-weight:800;
-    cursor:pointer;line-height:1;padding:0;min-height:33px;-webkit-tap-highlight-color:transparent}
-  .kord:not(:disabled):active{transform:translateY(1px);background:#DCE9FF}
-  .kord:disabled{opacity:.32;color:var(--ink3);background:#F5F8FD;cursor:default}
+  .kvrow{display:grid;grid-template-columns:86px minmax(0,1fr) 30px;gap:6px;margin-bottom:6px}
+  /* 상세 항목 줄 — 왼쪽 두 줄(＝) 손잡이를 잡고 위아래로 끌어 순서를 바꿔요 */
+  .kvrow.ord{grid-template-columns:20px 70px minmax(0,1fr) 30px;gap:5px;align-items:stretch}
+  .kdrag{display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:#EFF4FE;color:#8A9CBB;
+    padding:0;min-height:33px;min-width:20px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;
+    -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  .kdrag svg{width:15px;height:15px;display:block;pointer-events:none}
+  .kdrag:active{background:#DCE9FF;color:#2B70FF;cursor:grabbing}
+  .kvrow.dragging,.crow.dragging{position:relative;z-index:30;border-radius:10px;background:#E9F2FF;
+    box-shadow:0 10px 22px rgba(23,37,84,.18),0 0 0 1.5px rgba(43,112,255,.34)}
+  .kvrow.dragging .kdrag,.crow.dragging .kdrag{background:#2B70FF;color:#fff;cursor:grabbing}
+  body.sorting,body.sorting *{cursor:grabbing !important;-webkit-user-select:none;user-select:none}
   .kvrow .in{padding:7px 9px;font-size:13px;font-weight:600}
   .kdel{border:1px solid var(--line);background:#F2F7FF;border-radius:8px;color:var(--ink3);font:inherit;font-size:15px;cursor:pointer;line-height:1}
   .kvadd{border:1px dashed var(--line);background:#F7FAFF;color:var(--ink2);font:inherit;font-size:11.8px;font-weight:700;
@@ -673,12 +678,13 @@
   .mapbar.off a{display:none}
   /* ---------- 비용 상세 내역 (슬림 행) ---------- */
   .costrows{display:grid;gap:6px}
-  .crow{display:grid;grid-template-columns:1fr 1fr 26px;gap:6px;align-items:stretch}
-  .crow .c1{grid-area:1/1/2/2}
-  .crow .c2{grid-area:1/2/2/3}
-  .crow .cdel{grid-area:1/3/2/4}
-  .crow .c3{grid-area:2/1/3/2}
-  .crow .c4{grid-area:2/2/3/3}
+  .crow{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,1fr) 26px;gap:6px;align-items:stretch}
+  .crow .kdrag{grid-area:1/1/3/2;align-self:stretch}
+  .crow .c1{grid-area:1/2/2/3}
+  .crow .c2{grid-area:1/3/2/4}
+  .crow .cdel{grid-area:1/4/2/5}
+  .crow .c3{grid-area:2/2/3/3}
+  .crow .c4{grid-area:2/3/3/4}
   .cbox{display:flex;align-items:center;min-width:0;border:1px solid var(--line);background:#fff;border-radius:9px;overflow:hidden;transition:border-color .15s, box-shadow .15s}
   .cbox:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
   .cin{flex:1 1 auto;min-width:0;width:100%;border:0;background:transparent;padding:8px 9px;font:inherit;font-size:12.4px;
@@ -750,12 +756,13 @@
     .backdrop{align-items:center}
     .sheet{max-width:540px;border-radius:18px;max-height:84vh;margin:auto;box-shadow:0 24px 60px rgba(0,0,0,.25)}
     #sheet.wide{max-width:768px}
-    .crow{grid-template-columns:1.02fr .92fr 1.42fr 1.5fr 28px;gap:7px}
-    .crow .c1{grid-area:1/1/2/2}
-    .crow .c2{grid-area:1/2/2/3}
-    .crow .c3{grid-area:1/3/2/4}
-    .crow .c4{grid-area:1/4/2/5}
-    .crow .cdel{grid-area:1/5/2/6}
+    .crow{grid-template-columns:20px 1.02fr .92fr 1.42fr 1.5fr 28px;gap:7px}
+    .crow .kdrag{grid-area:1/1/2/2}
+    .crow .c1{grid-area:1/2/2/3}
+    .crow .c2{grid-area:1/3/2/4}
+    .crow .c3{grid-area:1/4/2/5}
+    .crow .c4{grid-area:1/5/2/6}
+    .crow .cdel{grid-area:1/6/2/7}
     .cin{font-size:13px;padding:9px 10px}
     .csel{font-size:11.6px;padding:9px 17px 9px 8px;
       background-position:calc(100% - 11px) 52%,calc(100% - 7px) 52%;background-size:4.5px 4.5px,4.5px 4.5px}
@@ -3299,7 +3306,6 @@ function openItemModal(id, pre){
         '<button type="submit" class="btn big primary">저장</button>' +
       '</div>' +
     '</form>');
-  refreshKvOrder('#i_kvRows');
   renderMapBar();
   renderFileList();
 }
@@ -4133,6 +4139,7 @@ function costRowHtml(p){
   }).join('');
   var title = costRateTitleOf(cur, mode);
   return '<div class="crow" data-rate-mode="' + mode + '">' +
+    '<button type="button" class="kdrag" aria-label="순서 이동" title="잡고 위아래로 끌어 순서를 바꿔요">' + KD_ICON + '</button>' +
     '<div class="cbox c1"><input class="cin c-name" placeholder="항목명" aria-label="항목명" maxlength="40" value="' + esc(p.n || '') + '"></div>' +
     '<div class="cbox c2"><input class="cin c-krw" inputmode="numeric" placeholder="원화" aria-label="원화 금액" value="' + esc(num(p.krw) ? won(num(p.krw)) : '') + '"></div>' +
     '<div class="cbox c3"><input class="cin c-amt" inputmode="decimal" placeholder="외화금액" aria-label="외화 금액" value="' + esc(p.amount ? won(String(p.amount).replace(/,/g, '')) : '') + '">' +
@@ -4326,7 +4333,7 @@ function openBookModal(id){
         '<button type="button" class="mini" data-act="cost-sum">금액에 반영</button></div>' +
       '<div class="hint" style="margin-top:4px">비용 상세 내역의 엔화 금액은 참고용이에요. 엔화 지갑에서 빼려면 결제 통화를 <b>엔화(¥)</b>로 고르거나 상세 내역의 <b>＋ 현지 엔화 지출 추가</b>로 넣어 주세요.</div>' +
       '<label class="fl">상세 항목</label>' +
-      '<div id="kvRows">' + rows.map(function(r){ return kvRowHtml(r.k || '', r.v || ''); }).join('') + '</div>' +
+      '<div id="kvRows">' + rows.map(function(r){ return kvRowHtml(r.k || '', r.v || '', true); }).join('') + '</div>' +
       '<button type="button" class="kvadd" data-act="kv-add">＋ 항목 추가</button>' +
       '<details class="adv"' + (b && b.link && b.link.url ? ' open' : '') + '><summary>🔗 링크 연결 (선택)</summary><div class="advbody">' +
         '<input id="b_link_label" class="in" placeholder="링크 이름" value="' + esc(b && b.link ? (b.link.label || '') : '') + '" maxlength="30">' +
@@ -4351,39 +4358,142 @@ function curChip(k, label, on){
   return '<button type="button" class="chip' + (on?' on':'') + '" data-act="pick-book-cur" data-cur="' + k + '"' +
     ' style="' + (on ? 'border-color:var(--accent);color:var(--accent);background:var(--accent-soft)' : '') + '">' + label + '</button>';
 }
+/* 두 줄(＝) 드래그 손잡이 아이콘 */
+var KD_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">' +
+  '<path d="M3 5.6h10M3 10.4h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+
 function kvRowHtml(k, v, ord){
-  /* ord=true 이면 일정 모달용 — ↑ / ↓ 로 줄 통째로 순서를 바꿀 수 있어요 */
-  return '<div class="kvrow' + (ord ? ' ord' : '') + '"><input class="in k" placeholder="항목" value="' + esc(k) + '" maxlength="20">' +
+  /* ord=true 이면 왼쪽에 두 줄(＝) 손잡이가 붙어 드래그로 순서를 바꿀 수 있어요 */
+  return '<div class="kvrow' + (ord ? ' ord' : '') + '">' +
+    (ord ? '<button type="button" class="kdrag" aria-label="순서 이동" title="잡고 위아래로 끌어 순서를 바꿔요">' + KD_ICON + '</button>' : '') +
+    '<input class="in k" placeholder="항목" value="' + esc(k) + '" maxlength="20">' +
     '<input class="in v" placeholder="내용" value="' + esc(v) + '" maxlength="80">' +
-    (ord ? '<button type="button" class="kord" data-act="ikv-up" aria-label="이 항목을 위로 이동" title="위로 이동">↑</button>' +
-           '<button type="button" class="kord" data-act="ikv-down" aria-label="이 항목을 아래로 이동" title="아래로 이동">↓</button>' : '') +
     '<button type="button" class="kdel" data-act="kv-del" aria-label="항목 삭제">−</button></div>';
 }
 
-/* 상세 항목 줄의 ↑/↓ 버튼 상태 — 첫 줄은 ↑, 마지막 줄은 ↓ 를 끕니다 */
-function refreshKvOrder(sel){
-  var box = document.querySelector(sel || '#i_kvRows');
-  if (!box) return;
-  var rows = box.querySelectorAll('.kvrow');
+/* ================= 상세 항목 줄 드래그 순서 변경 =================
+   - 각 줄 왼쪽의 두 줄(＝) 손잡이를 잡고 위아래로 끌면 줄이 통째로 자리를 바꿔요.
+     (일정 편집 모달의 상세 항목 · 상세 내역(예약·지출) 모달의 비용 상세/상세 항목 모두)
+   - 손잡이에만 touch-action:none 을 줘서, 손잡이를 잡은 동안에는 모달 스크롤·일정 스와이프가
+     끼어들지 않고, 인풋이나 모달 빈 공간에서는 원래대로 스크롤·입력이 됩니다. */
+var rowDrag = null, rowDragBound = false;
+
+function rowDragHit(target){
+  if (!target || !target.closest) return null;
+  var handle = target.closest('.kdrag');
+  if (!handle) return null;
+  var row = handle.closest('.kvrow, .crow');
+  var box = row ? row.parentElement : null;
+  if (!box) return null;
+  if (box.id !== 'i_kvRows' && box.id !== 'kvRows' && box.id !== 'costRows') return null;
+  return { handle: handle, row: row, box: box };
+}
+
+function rowDragRows(box){
+  return Array.prototype.slice.call(box.children).filter(function(n){
+    return n.classList && (n.classList.contains('kvrow') || n.classList.contains('crow'));
+  });
+}
+
+function rowDragScrollBox(box){
+  var n = box.parentElement;
+  while (n && n !== document.body && n !== document.documentElement){
+    var oy = window.getComputedStyle(n).overflowY;
+    if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight + 2) return n;
+    n = n.parentElement;
+  }
+  return null;
+}
+
+function rowDragStart(e){
+  var hit = rowDragHit(e.target);
+  if (!hit) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (e.isPrimary === false) return;
+  var rect = hit.row.getBoundingClientRect();
+  rowDrag = {
+    id: e.pointerId,
+    handle: hit.handle,
+    row: hit.row,
+    box: hit.box,
+    offset: e.clientY - rect.top,      /* 손가락(포인터)이 줄 안에서 잡은 위치 */
+    drag: 0,                           /* 지금 적용된 translateY */
+    moved: false,
+    scrollBox: rowDragScrollBox(hit.box)
+  };
+  hit.row.classList.add('dragging');
+  document.body.classList.add('sorting');
+  try { hit.handle.setPointerCapture(e.pointerId); } catch (err) {}
+  e.preventDefault();
+}
+
+function rowDragMove(e){
+  var d = rowDrag;
+  if (!d || e.pointerId !== d.id) return;
+  e.preventDefault();
+  var rect = d.row.getBoundingClientRect();
+  var layoutTop = rect.top - d.drag;              /* 변형을 뺀 원래 자리 */
+  /* 손가락이 모달 위·아래 끝에 닿으면 모달도 같이 스크롤해요 */
+  if (d.scrollBox){
+    var sb = d.scrollBox.getBoundingClientRect(), edge = 46, mv = 0;
+    if (e.clientY > sb.bottom - edge) mv = Math.min(14, (e.clientY - (sb.bottom - edge)) / 2 + 5);
+    else if (e.clientY < sb.top + edge) mv = -Math.min(14, ((sb.top + edge) - e.clientY) / 2 + 5);
+    if (mv){
+      d.scrollBox.scrollTop += mv;
+      layoutTop = d.row.getBoundingClientRect().top - d.drag;
+    }
+  }
+  d.drag = Math.round(e.clientY - d.offset - layoutTop);
+  d.row.style.transform = 'translateY(' + d.drag + 'px)';
+  if (Math.abs(d.drag) > 2) d.moved = true;
+
+  /* 끌고 있는 줄의 한가운데가 지나간 이웃 줄 자리로 줄을 옮겨요 */
+  var rows = rowDragRows(d.box);
+  var from = rows.indexOf(d.row);
+  if (from < 0) return;
+  var visualTop = layoutTop + d.drag;
+  var visualMid = visualTop + d.row.offsetHeight / 2;
+  var target = from;
   for (var i = 0; i < rows.length; i++){
-    var up = rows[i].querySelector('[data-act="ikv-up"]');
-    var down = rows[i].querySelector('[data-act="ikv-down"]');
-    if (up){ up.disabled = (i === 0); up.setAttribute('aria-disabled', i === 0 ? 'true' : 'false'); }
-    if (down){ down.disabled = (i === rows.length - 1); down.setAttribute('aria-disabled', i === rows.length - 1 ? 'true' : 'false'); }
+    if (rows[i] === d.row) continue;
+    var r = rows[i].getBoundingClientRect();
+    var mid = r.top + r.height / 2;
+    if (i < from && visualMid < mid){ target = i; break; }
+    if (i > from && visualMid > mid) target = i;
+  }
+  if (target !== from){
+    d.box.insertBefore(d.row, target < from ? rows[target] : rows[target].nextSibling);
+    var newTop = d.row.getBoundingClientRect().top - d.drag;
+    d.drag = Math.round(visualTop - newTop);     /* 화면 위치는 그대로 두고 자리만 바뀌어요 */
+    d.row.style.transform = 'translateY(' + d.drag + 'px)';
   }
 }
 
-/* 상세 항목 줄을 한 칸 위(-1)/아래(1)로 통째로 옮깁니다 (항목·내용 값이 함께 움직여요) */
-function moveKvRow(btn, dir){
-  var row = btn && btn.closest ? btn.closest('.kvrow') : null;
-  var box = row ? row.parentElement : null;
-  if (!row || !box) return;
-  var rows = Array.prototype.slice.call(box.querySelectorAll('.kvrow'));
-  var i = rows.indexOf(row), j = i + dir;
-  if (i < 0 || j < 0 || j >= rows.length) return;
-  if (dir < 0) box.insertBefore(row, rows[j]);      /* 바로 윗줄 앞으로 */
-  else box.insertBefore(rows[j], row);              /* 바로 아랫줄을 이 줄 앞으로 */
-  refreshKvOrder('#' + box.id);
+function rowDragEnd(e){
+  var d = rowDrag;
+  if (!d) return;
+  if (e && e.pointerId !== undefined && e.pointerId !== d.id) return;
+  rowDrag = null;
+  document.body.classList.remove('sorting');
+  try { if (d.handle.hasPointerCapture && d.handle.hasPointerCapture(d.id)) d.handle.releasePointerCapture(d.id); } catch (err) {}
+  d.row.classList.remove('dragging');
+  if (d.moved && d.drag){
+    d.row.style.transition = 'transform .13s ease';
+    d.row.style.transform = 'translateY(0px)';
+    setTimeout(function(){ d.row.style.transition = ''; d.row.style.transform = ''; }, 150);
+  } else {
+    d.row.style.transition = '';
+    d.row.style.transform = '';
+  }
+}
+
+function bindRowDrag(){
+  if (rowDragBound) return;
+  rowDragBound = true;
+  document.addEventListener('pointerdown', rowDragStart, { passive: false });
+  document.addEventListener('pointermove', rowDragMove, { passive: false });
+  document.addEventListener('pointerup', rowDragEnd, { passive: true });
+  document.addEventListener('pointercancel', rowDragEnd, { passive: true });
 }
 
 function saveBooking(){
@@ -5665,20 +5775,16 @@ function handleAct(a){
       var ibox = $('#i_kvRows');
       if (ibox){
         ibox.insertAdjacentHTML('beforeend', kvRowHtml('', '', true));
-        refreshKvOrder('#i_kvRows');
         var iins = ibox.querySelectorAll('.k'); if (iins.length) iins[iins.length-1].focus();
       }
       break;
     }
-    case 'ikv-up': moveKvRow(a, -1); break;
-    case 'ikv-down': moveKvRow(a, 1); break;
     case 'kv-del': {
       var row = a.closest('.kvrow');
       var wrap = row ? row.parentElement : null;   /* 상세 내역(#kvRows)과 일정(#i_kvRows) 공통 */
       if (row && wrap){
         if (wrap.querySelectorAll('.kvrow').length > 1) row.remove();
         else { row.querySelector('.k').value = ''; row.querySelector('.v').value = ''; }
-        if (wrap.id === 'i_kvRows') refreshKvOrder('#i_kvRows');
       }
       break;
     }
@@ -5750,6 +5856,7 @@ function pickBookCur(k){
 }
 
 function bindEvents(){
+  bindRowDrag();
   document.addEventListener('click', function(e){
     var link = e.target.closest('a[href]');
     if (link) return;                 /* 링크는 브라우저 기본 동작 유지 */
