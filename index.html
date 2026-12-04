@@ -170,6 +170,39 @@
   .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
   .btn.danger{background:#FDEEE9;border-color:#F6C9BC;color:#C2410C}
   .btn.big{flex:1;justify-content:center;padding:11px 12px;font-size:13.5px;border-radius:12px;font-weight:800}
+  .btn.ticket{background:#FFF6E5;border-color:#F3CE8A;color:#9A5308;font-weight:800}
+  .btn.ticket .cnt{margin-left:3px;background:#9A5308;color:#fff;border-radius:999px;font-size:10px;font-weight:800;padding:1px 5px;line-height:1.4}
+  /* ---------- 티켓 첨부 ---------- */
+  .attach{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:2px;padding:11px 12px;
+    border:1.5px dashed #C9D8EE;border-radius:11px;background:#F7FAFF;color:var(--ink);font:inherit;font-size:13px;font-weight:800;cursor:pointer;line-height:1.4}
+  .attach:active{background:#EEF5FF}
+  .filein{display:none}
+  .filelist{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+  .filelist:empty{display:none}
+  .filethumb{position:relative;width:78px;height:78px;border-radius:11px;overflow:hidden;border:1px solid var(--line);background:#fff;flex:0 0 auto;cursor:zoom-in}
+  .filethumb img{display:block;width:100%;height:100%;object-fit:cover;background:#fff}
+  .filethumb .fx{position:absolute;top:3px;right:3px}
+  .filethumb .fsz{position:absolute;left:0;right:0;bottom:0;background:rgba(18,32,58,.62);color:#fff;font-size:9.5px;font-weight:800;text-align:center;padding:1px 0;letter-spacing:-.01em}
+  .filechip{position:relative;display:flex;align-items:center;gap:6px;max-width:100%;background:#F2F7FF;border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:12px;font-weight:700;color:var(--ink2)}
+  .filechip .fn{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .filechip .fz{color:var(--ink3);font-weight:700;font-size:10.5px}
+  .filethumb .fx,.filechip .fx{border:0;background:rgba(18,32,58,.72);color:#fff;border-radius:50%;font:inherit;font-size:11px;line-height:1;width:20px;height:20px;display:grid;place-items:center;cursor:pointer;padding:0}
+  .fsize{font-size:11px;color:var(--ink3);font-weight:700;margin:7px 0 0}
+  /* ---------- 티켓 전체화면(순백 배경: QR·바코드 스캔용) ---------- */
+  .lightbox{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;background:#ffffff;padding:16px}
+  .lightbox.on{display:flex}
+  .lb-top{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+  .lb-name{flex:1;min-width:0;font-size:12.5px;font-weight:800;color:#12203A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lb-count{flex:0 0 auto;font-size:11.5px;font-weight:800;color:#3F5578;background:#F2F7FF;border-radius:999px;padding:3px 9px}
+  .lb-x{flex:0 0 auto;border:0;background:#F2F7FF;color:#12203A;width:34px;height:34px;border-radius:50%;font:inherit;font-size:15px;cursor:pointer;line-height:1}
+  .lb-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 0}
+  .lb-stage img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;background:#fff;border-radius:6px}
+  .lb-arrow{flex:0 0 auto;border:0;background:#F2F7FF;color:#12203A;width:32px;height:54px;border-radius:10px;font:inherit;font-size:22px;font-weight:700;cursor:pointer;line-height:1}
+  .lb-dots{display:flex;gap:6px;justify-content:center;flex:0 0 auto;padding:2px 0 6px}
+  .lb-dots button{border:0;padding:0;width:7px;height:7px;border-radius:50%;background:#D5E0F0;cursor:pointer}
+  .lb-dots button.on{background:#2563EB}
+  .lb-docs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;flex:0 0 auto;padding-bottom:4px}
+  .lb-tip{margin:0;flex:0 0 auto;text-align:center;font-size:11.5px;font-weight:700;color:#7A8DA8;line-height:1.5}
   .night{display:grid;grid-template-columns:47px 13px 1fr;gap:0 8px;align-items:center;--catc:#3E8256;margin:0 0 7px}
   .night .time{font-size:11.5px;color:var(--ink3);font-weight:700;padding-top:6px;padding-bottom:6px}
   .night .time .tend{display:block;font-size:10px;font-weight:700;margin-top:1px;line-height:1.15}
@@ -564,6 +597,7 @@
   .in.time-in{font-size:17px;font-weight:800;letter-spacing:.03em;text-align:center;padding:8px 6px}
   .fl.sublabel{margin:0 0 5px;font-size:11.5px;font-weight:800;color:var(--ink3);letter-spacing:.01em}
   .fl.sublabel .opt{font-weight:700;color:#A9B7CC}
+  .fl .opt{font-weight:700;color:#A9B7CC;font-size:10.8px;margin-left:2px}
   textarea.in{resize:vertical;line-height:1.5;font-weight:500;min-height:54px}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -929,6 +963,7 @@ var TRIP_ENC = {"salt": "VgVhxjzN56k9ke/B/MIFuw==", "iv": "Jrd7jZ95ufgyXtoG", "c
 <div class="toast" id="toast">저장했어요</div>
 <div class="backdrop" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="dlg" id="dialog"></div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="티켓 전체화면 보기"></div>
 
 <script>
 (function(){
@@ -1217,6 +1252,9 @@ function syncHashTab(){
 }
 var editCtx = {};
 var itemMapState = { auto:'', manual:false };
+var formFiles = [];                       /* 일정 모달에서 편집 중인 첨부 목록 */
+var lbFiles = [];                         /* 전체화면으로 보는 첨부 목록 */
+var lbIdx = 0;                            /* 그중 몇 번째 이미지인지 */
 var cloudCred = null;
 var cloudTimer = null;
 try { cloudCred = JSON.parse(localStorage.getItem(CRED_KEY) || 'null'); } catch(e){ cloudCred = null; }
@@ -1390,6 +1428,9 @@ function normalize(o){
         if (!it.id) it.id = uid('i');
         if (!CATS[it.cat]) it.cat = inferCat(it);          /* 옛 ‘이동’ → 비행기·버스 등 */
         if (!it.mapUrl && it.map) it.mapUrl = mapUrl(it.map);
+        /* 첨부 티켓은 일정 객체 안에 그대로 담겨 localStorage·클라우드로 함께 저장돼요 */
+        if (it.files && !Array.isArray(it.files)) it.files = [];
+        if (Array.isArray(it.files)) it.files = it.files.filter(function(f){ return f && f.dataUrl; });
       });
       arr.sort(byTime);
     });
@@ -1401,8 +1442,10 @@ function normalize(o){
 }
 
 function persist(){
-  try { localStorage.setItem(DATA_KEY, JSON.stringify(db)); } catch(e){}
+  var ok = true;
+  try { localStorage.setItem(DATA_KEY, JSON.stringify(db)); } catch(e){ ok = false; }
   scheduleCloudSave();
+  return ok;
 }
 
 /* ================= 첫 여행 =================
@@ -1455,9 +1498,21 @@ function itemRowHtml(it, date){
   var when = new Date(date + 'T' + (it.t || '00:00') + ':00+09:00');
   var past = when.getTime() < Date.now();
   var acts = '';
+  var files = (it.files && it.files.length) ? it.files : [];
+  var timgs = files.filter(isImgFile);
+  if (timgs.length){
+    acts += '<button type="button" class="btn ticket" data-act="ticket-open" data-id="' + it.id + '" aria-label="티켓 전체화면으로 보기">🎫 티켓 / QR 보기' +
+      (timgs.length > 1 ? '<span class="cnt">' + timgs.length + '</span>' : '') + '</button>';
+  }
+  files.forEach(function(f){
+    if (isImgFile(f)) return;
+    acts += '<a class="btn" href="' + esc(f.dataUrl) + '" target="_blank" rel="noopener" download="' + esc(f.name || 'file') + '">📄 ' + esc(docLabel(f)) + '</a>';
+  });
   var murl = it.mapUrl || (it.map ? mapUrl(it.map) : '');
   if (murl) acts += '<a class="btn" href="' + esc(murl) + '" target="_blank" rel="noopener">📍 지도</a>';
-  if (it.link && it.link.url) acts += '<a class="btn primary" href="' + esc(it.link.url) + '" target="_blank" rel="noopener">🔗 ' + esc(it.link.label || '링크') + '</a>';
+  var linkUrl = it.link ? (typeof it.link === 'string' ? it.link : (it.link.url || '')) : '';
+  var linkLabel = (it.link && typeof it.link === 'object' && it.link.label) ? it.link.label : '링크';
+  if (linkUrl) acts += '<a class="btn primary" href="' + esc(linkUrl) + '" target="_blank" rel="noopener">🔗 ' + esc(linkLabel) + '</a>';
   return '<div class="row' + (it.done ? ' is-done' : '') + (past ? ' is-past' : '') + '" style="--catc:' + c.color + '">' +
     '<div class="time">' + timeHtml(it) + '</div>' +
     '<div class="rail"><span class="dot"></span></div>' +
@@ -2685,6 +2740,10 @@ function openItemModal(id, pre){
   var endVal = it ? (it.end || '') : (pre && pre.end ? parseTime(pre.end) || '' : '');
   var mapVal = it ? (it.mapUrl || (it.map ? mapUrl(it.map) : '')) : '';
   itemMapState = { auto: mapVal, manual: false, off: false };
+  var linkVal = it && it.link ? (typeof it.link === 'string' ? it.link : (it.link.url || '')) : '';
+  /* 모달에서 고친 첨부 목록은 저장을 눌러야 반영돼요 (원본은 건드리지 않아요) */
+  formFiles = (it && Array.isArray(it.files) ? it.files : []).filter(function(f){ return f && f.dataUrl; })
+    .map(function(f){ return { id: f.id || uid('f'), name: f.name || '티켓', type: f.type || '', dataUrl: f.dataUrl, size: f.size || 0 }; });
 
   setSheet(sheetHead(it ? '일정 수정' : '일정 추가') +
     '<p class="note" style="margin:0 0 2px">' + (parseYmd(date).getMonth()+1) + '월 ' + parseYmd(date).getDate() + '일 · Day ' + (ui.day+1) + '</p>' +
@@ -2706,18 +2765,18 @@ function openItemModal(id, pre){
       '<div class="sug"><input id="i_place" class="in" placeholder="예: 시내 백화점 B1F" value="' + esc(it ? (it.place || '') : '') + '" maxlength="100" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="i_sug" aria-autocomplete="list">' +
         '<div class="suglist" id="i_sug" role="listbox" aria-label="장소 후보"></div></div>' +
       '<div class="mapbar idle" id="i_mapbar"></div>' +
+      '<input type="hidden" id="i_map_url" value="' + esc(mapVal) + '">' +
       '<label class="fl" for="i_memo">메모 (선택)</label>' +
       '<textarea id="i_memo" class="in" rows="2" placeholder="예: 예약번호 챙기기">' + esc(it ? (it.memo || '') : '') + '</textarea>' +
-      '<details class="adv"' + ((it && (it.tag || mapVal || it.overnight || (it.link && it.link.url))) ? ' open' : '') + '><summary>＋ 추가 옵션 (배지 · 지도 · 링크 · 숙박)</summary><div class="advbody">' +
-        '<label class="fl" for="i_tag">배지</label>' +
-        '<input id="i_tag" class="in" placeholder="예: 예약 예정 · 아직 확정 아님" value="' + esc(it ? (it.tag || '') : '') + '" maxlength="40">' +
-        '<label class="fl" for="i_map_url">구글 지도 링크</label>' +
-        '<div class="maprow"><input id="i_map_url" class="in" placeholder="장소를 적으면 자동으로 채워져요" value="' + esc(mapVal) + '">' +
-          '<button type="button" class="mini mapbtn" data-act="map-gen">지도 링크</button></div>' +
-        '<div class="hint">장소나 제목을 적으면 구글 지도 검색 링크가 자동으로 채워져요. 직접 고치거나 지우면 그대로 둬요.</div>' +
-        '<label class="fl" for="i_link_label">링크</label>' +
-        '<input id="i_link_label" class="in" placeholder="링크 이름 (예: 티켓 링크)" value="' + esc(it && it.link ? (it.link.label || '') : '') + '" maxlength="30">' +
-        '<input id="i_link_url" class="in" style="margin-top:6px" placeholder="https://" value="' + esc(it && it.link ? (it.link.url || '') : '') + '">' +
+      '<label class="fl" for="i_link_url">티켓 링크 <span class="opt">선택</span></label>' +
+      '<input id="i_link_url" class="in" inputmode="url" autocomplete="off" placeholder="예약·바우처 주소 https://" value="' + esc(linkVal) + '">' +
+      '<label class="fl">티켓 이미지 / 파일 <span class="opt">선택</span></label>' +
+      '<button type="button" class="attach" data-act="ticket-pick">🎫 티켓 이미지 / 파일 첨부</button>' +
+      '<input type="file" id="i_files" class="filein" accept="image/*,application/pdf,.pdf" multiple>' +
+      '<div class="hint">QR·바코드 예약표는 이미지로 넣어 두면 일정 카드에서 <b>전체화면</b>으로 바로 띄울 수 있어요. 이미지는 최대 1200px로 자동 정리되고(WebP), 파일은 1.5MB까지 첨부돼요.</div>' +
+      '<div class="filelist" id="i_filelist"></div>' +
+      '<p class="fsize" id="i_filesize"></p>' +
+      '<details class="adv"' + (it && it.overnight ? ' open' : '') + '><summary>＋ 추가 옵션 (숙박)</summary><div class="advbody">' +
         '<label class="ckline"><input type="checkbox" id="i_overnight"' + (it && it.overnight ? ' checked' : '') + '> 숙박으로 표시하고 간단히 보기</label>' +
       '</div></details>' +
       '<div class="err" id="i_err"></div>' +
@@ -2727,6 +2786,7 @@ function openItemModal(id, pre){
       '</div>' +
     '</form>');
   renderMapBar();
+  renderFileList();
 }
 
 function pickCat(k){
@@ -2951,8 +3011,11 @@ function saveItem(){
   if (!t){ showErr('i_err', '시작 시간을 24시간 형식으로 입력해 주세요. 예) 09:15, 14:37'); return; }
   if (eRaw && !tEnd){ showErr('i_err', '종료 시간을 24시간 형식으로 입력하거나 비워 주세요. 예) 10:30'); return; }
   var cat = $('#i_cat').value || 'etc';
-  var linkUrl = $('#i_link_url').value.trim();
-  var linkLabel = $('#i_link_label').value.trim();
+  var arr = itemsOf(trip, date);
+  var prev = editCtx.id ? arr.filter(function(x){ return x.id === editCtx.id; })[0] : null;
+  var linkUrl = $('#i_link_url') ? $('#i_link_url').value.trim() : '';
+  var prevLink = prev && prev.link ? (typeof prev.link === 'string' ? { url: prev.link } : prev.link) : null;
+  var linkLabel = (prevLink && prevLink.label) ? prevLink.label : '티켓 링크';
   var mapRaw = $('#i_map_url').value.trim();
   var mapLink = mapRaw ? (/^https?:\/\//i.test(mapRaw) ? mapRaw : mapUrl(mapRaw)) : '';
   var data = {
@@ -2962,13 +3025,13 @@ function saveItem(){
     title: title,
     place: $('#i_place').value.trim(),
     memo: $('#i_memo').value.trim(),
-    tag: $('#i_tag').value.trim(),
+    tag: prev ? (prev.tag || '') : '',
     mapUrl: mapLink,
     map: '',
     overnight: $('#i_overnight').checked,
-    link: linkUrl ? { label: linkLabel || '링크', url: linkUrl } : null
+    link: linkUrl ? { label: linkLabel, url: linkUrl } : null,
+    files: formFiles.slice()
   };
-  var arr = itemsOf(trip, date);
   var isEdit = !!editCtx.id;
   if (isEdit){
     var it = arr.filter(function(x){ return x.id === editCtx.id; })[0];
@@ -2979,8 +3042,191 @@ function saveItem(){
     arr.push(data);
   }
   arr.sort(byTime);
-  persist(); render(); closeSheet();
+  var saved = persist(); render(); closeSheet();
+  if (saved === false) appAlert('첨부한 파일이 많아 이 기기에 저장하지 못했어요.\n사진 수를 줄이거나 티켓 링크를 이용해 주세요.');
   toast(isEdit ? '일정을 수정했어요' : '일정을 추가했어요');
+}
+
+/* ================= 티켓 이미지 / 파일 첨부 ================= */
+var TICKET_IMG_MAX = 1200;                     /* 긴 변 기준 최대 크기(px) */
+var TICKET_FILE_MAX = 1.5 * 1024 * 1024;      /* PDF·일반 파일 직접 첨부 한도 */
+
+function isImgFile(f){
+  if (!f) return false;
+  return /^image\//i.test(String(f.type || '')) || /^data:image\//i.test(String(f.dataUrl || ''));
+}
+function docLabel(f){
+  var n = String((f && f.name) || '파일');
+  var m = n.match(/\.([a-z0-9]{1,5})$/i);
+  if (m) return m[1].toUpperCase() + ' 파일';
+  return n.length > 14 ? n.slice(0, 13) + '…' : n;
+}
+function ticketSizeTxt(n){
+  n = +n || 0;
+  if (n >= 1024 * 1024) return (Math.round(n / 1024 / 1024 * 10) / 10) + 'MB';
+  return Math.max(1, Math.round(n / 1024)) + 'KB';
+}
+function dataUrlBytes(u){
+  u = String(u || '');
+  var i = u.indexOf(',');
+  if (i < 0) return 0;
+  return Math.round((u.length - i - 1) * 3 / 4);
+}
+function readFileDataUrl(f){
+  return new Promise(function(resolve, reject){
+    var r = new FileReader();
+    r.onload = function(){ resolve(String(r.result || '')); };
+    r.onerror = function(){ reject(r.error || new Error('read error')); };
+    r.readAsDataURL(f);
+  });
+}
+/* 이미지는 최대 변 1200px로 줄이고, 바코드·QR의 얇은 검은 선이 뭉개지지 않도록
+   JPEG(손실) 대신 WebP quality 0.90 → 안 되는 브라우저는 PNG로 저장해요. */
+function compressTicketImage(file){
+  return readFileDataUrl(file).then(function(src){
+    return new Promise(function(resolve){
+      var img = new Image();
+      img.onload = function(){
+        try{
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          if (!w || !h){ resolve({ url: src, type: file.type || 'image/png' }); return; }
+          var k = Math.min(1, TICKET_IMG_MAX / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+          var cv = document.createElement('canvas');
+          cv.width = cw; cv.height = ch;
+          var ctx = cv.getContext('2d');
+          /* 투명 PNG도 흰 바탕을 깔아야 스캐너가 잘 읽어요 */
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, cw, ch);
+          var webp = cv.toDataURL('image/webp', 0.9);
+          if (/^data:image\/webp/i.test(webp)){ resolve({ url: webp, type: 'image/webp' }); return; }
+          resolve({ url: cv.toDataURL('image/png'), type: 'image/png' });
+        } catch(e){ resolve({ url: src, type: file.type || 'image/png' }); }
+      };
+      img.onerror = function(){ resolve({ url: src, type: file.type || 'image/png' }); };
+      img.src = src;
+    });
+  });
+}
+function addTicketFile(f){
+  var asImg = /^image\//i.test(String(f.type || '')) || /\.(png|jpe?g|webp|gif|bmp|heic|heif)$/i.test(String(f.name || ''));
+  if (asImg){
+    return compressTicketImage(f).then(function(r){
+      formFiles.push({ id: uid('f'), name: f.name || '티켓 이미지', type: r.type, dataUrl: r.url, size: dataUrlBytes(r.url) });
+    }).catch(function(){
+      appAlert('이미지를 불러오지 못했어요. 다른 사진으로 다시 시도해 주세요.');
+    });
+  }
+  if (f.size > TICKET_FILE_MAX){
+    appAlert('파일이 커서 1.5MB 이하만 직접 첨부할 수 있어요.\n큰 파일은 위 티켓 링크를 이용해 주세요.');
+    return Promise.resolve();
+  }
+  return readFileDataUrl(f).then(function(url){
+    formFiles.push({ id: uid('f'), name: f.name || '파일', type: f.type || 'application/octet-stream', dataUrl: url, size: f.size || dataUrlBytes(url) });
+  }).catch(function(){
+    appAlert('파일을 읽지 못했어요. 다른 파일로 다시 시도해 주세요.');
+  });
+}
+function onTicketFilesPicked(input){
+  var list = (input && input.files) ? Array.prototype.slice.call(input.files) : [];
+  try { input.value = ''; } catch(e){}
+  if (!list.length) return;
+  Promise.all(list.map(addTicketFile)).then(function(){
+    renderFileList();
+    if ($('#i_filelist')) toast(formFiles.length + '개 첨부했어요');
+  });
+}
+function renderFileList(){
+  var box = $('#i_filelist'), sizeEl = $('#i_filesize');
+  if (!box) return;
+  box.innerHTML = formFiles.map(function(f, i){
+    var sz = ticketSizeTxt(f.size || dataUrlBytes(f.dataUrl));
+    if (isImgFile(f)){
+      return '<div class="filethumb" data-act="ticket-preview" data-idx="' + i + '" role="button" tabindex="0" aria-label="' + esc(f.name) + ' 크게 보기">' +
+        '<img src="' + f.dataUrl + '" alt="' + esc(f.name) + '">' +
+        '<span class="fsz">' + sz + '</span>' +
+        '<button type="button" class="fx" data-act="ticket-file-del" data-idx="' + i + '" aria-label="첨부 삭제">×</button></div>';
+    }
+    return '<div class="filechip"><span>📄</span><span class="fn">' + esc(f.name) + '</span><span class="fz">' + sz + '</span>' +
+      '<button type="button" class="fx" data-act="ticket-file-del" data-idx="' + i + '" aria-label="첨부 삭제">×</button></div>';
+  }).join('');
+  if (sizeEl){
+    if (!formFiles.length){ sizeEl.textContent = ''; return; }
+    var total = formFiles.reduce(function(s, f){ return s + (+f.size || dataUrlBytes(f.dataUrl)); }, 0);
+    sizeEl.textContent = '첨부 ' + formFiles.length + '개 · ' + ticketSizeTxt(total);
+  }
+}
+
+/* ================= 티켓 전체화면 라이트박스 ================= */
+function imgIndexOf(files, fileIdx){
+  var seen = 0;
+  for (var i = 0; i < files.length; i++){
+    if (!isImgFile(files[i])) continue;
+    if (i === fileIdx) return seen;
+    seen++;
+  }
+  return 0;
+}
+function openTicketLightbox(files, idx){
+  var list = (files || []).filter(function(f){ return f && f.dataUrl; });
+  if (!list.some(isImgFile)) return;
+  lbFiles = list.slice();
+  lbIdx = (idx == null) ? 0 : imgIndexOf(lbFiles, idx);
+  renderLightbox();
+  $('#lightbox').classList.add('on');
+  document.body.classList.add('locked');
+}
+function closeTicketLightbox(){
+  var box = $('#lightbox');
+  if (!box) return;
+  box.classList.remove('on');
+  box.innerHTML = '';
+  lbFiles = []; lbIdx = 0;
+  if (!$('#modal').classList.contains('on') && !$('#dialog').classList.contains('on')) document.body.classList.remove('locked');
+}
+function renderLightbox(){
+  var box = $('#lightbox');
+  if (!box) return;
+  var imgs = lbFiles.filter(isImgFile);
+  if (!imgs.length){ closeTicketLightbox(); return; }
+  if (lbIdx < 0) lbIdx = imgs.length - 1;
+  if (lbIdx >= imgs.length) lbIdx = 0;
+  var cur0 = imgs[lbIdx];
+  var docs = lbFiles.filter(function(f){ return !isImgFile(f); });
+  var html = '<div class="lb-top">' +
+      '<span class="lb-name">' + esc(cur0.name || '티켓') + '</span>' +
+      (imgs.length > 1 ? '<span class="lb-count">' + (lbIdx + 1) + ' / ' + imgs.length + '</span>' : '') +
+      '<button type="button" class="lb-x" data-act="lb-close" aria-label="닫기">✕</button>' +
+    '</div>' +
+    '<div class="lb-stage">' +
+      (imgs.length > 1 ? '<button type="button" class="lb-arrow" data-act="lb-prev" aria-label="이전 티켓">‹</button>' : '') +
+      '<img src="' + cur0.dataUrl + '" alt="' + esc(cur0.name || '티켓 이미지') + '">' +
+      (imgs.length > 1 ? '<button type="button" class="lb-arrow" data-act="lb-next" aria-label="다음 티켓">›</button>' : '') +
+    '</div>';
+  if (imgs.length > 1){
+    html += '<div class="lb-dots">' + imgs.map(function(_, i){
+      return '<button type="button" data-act="lb-dot" data-idx="' + i + '" aria-label="' + (i + 1) + '번째 티켓"' + (i === lbIdx ? ' class="on"' : '') + '></button>';
+    }).join('') + '</div>';
+  }
+  if (docs.length){
+    html += '<div class="lb-docs">' + docs.map(function(f){
+      return '<a class="btn" href="' + esc(f.dataUrl) + '" target="_blank" rel="noopener" download="' + esc(f.name || 'file') + '">📄 ' + esc(docLabel(f)) + '</a>';
+    }).join('') + '</div>';
+  }
+  html += '<p class="lb-tip">화면 밝기를 올리고 QR·바코드를 스캐너에 비춰 주세요 · 바깥을 누르거나 ✕ 로 닫아요</p>';
+  box.innerHTML = html;
+}
+function itemById(id){
+  var t = cur();
+  if (!t) return null;
+  var out = null;
+  Object.keys(t.itinerary || {}).forEach(function(d){
+    (t.itinerary[d] || []).forEach(function(x){ if (x && x.id === id) out = x; });
+  });
+  return out;
 }
 
 function deleteItem(id){
@@ -4325,6 +4571,18 @@ function handleAct(a){
     case 'item-add': openItemModal(null); break;
     case 'item-edit': openItemModal(a.dataset.id); break;
     case 'item-del': deleteItem(a.dataset.id); break;
+    case 'ticket-pick': { var tfi = $('#i_files'); if (tfi) tfi.click(); break; }
+    case 'ticket-file-del': formFiles.splice(+a.dataset.idx, 1); renderFileList(); break;
+    case 'ticket-preview': openTicketLightbox(formFiles, +a.dataset.idx); break;
+    case 'ticket-open': {
+      var tit = itemById(a.dataset.id);
+      if (tit && Array.isArray(tit.files)) openTicketLightbox(tit.files, 0);
+      break;
+    }
+    case 'lb-close': closeTicketLightbox(); break;
+    case 'lb-prev': lbIdx--; renderLightbox(); break;
+    case 'lb-next': lbIdx++; renderLightbox(); break;
+    case 'lb-dot': lbIdx = +a.dataset.idx || 0; renderLightbox(); break;
     case 'pick-cat': pickCat(a.dataset.cat); break;
     case 'map-gen': genMapLink(); break;
     case 'costrow-add': {
@@ -4510,10 +4768,16 @@ function bindEvents(){
     if (e.target && e.target.closest && e.target.closest('#costRows')) updateCostSum();
   });
   document.addEventListener('change', function(e){
+    if (e.target && e.target.id === 'i_files'){ onTicketFilesPicked(e.target); return; }
     if (e.target && e.target.closest && e.target.closest('#costRows')) updateCostSum();
   });
 
   document.addEventListener('keydown', function(e){
+    if ($('#lightbox').classList.contains('on')){
+      if (e.key === 'Escape'){ closeTicketLightbox(); return; }
+      if (e.key === 'ArrowRight'){ lbIdx++; renderLightbox(); return; }
+      if (e.key === 'ArrowLeft'){ lbIdx--; renderLightbox(); return; }
+    }
     if (e.key !== 'Escape') return;
     if ($('#dialog').classList.contains('on')) return;
     if ($('#modal').classList.contains('on')) requestClose();
@@ -4521,6 +4785,11 @@ function bindEvents(){
 
   $('#modal').addEventListener('click', function(e){
     if (e.target === $('#modal')) requestClose();
+  });
+
+  /* 전체화면 티켓: 바깥(흰 배경)을 누르면 닫아요 */
+  $('#lightbox').addEventListener('click', function(e){
+    if (e.target === $('#lightbox') || (e.target.classList && e.target.classList.contains('lb-stage'))) closeTicketLightbox();
   });
 }
 
