@@ -1671,6 +1671,7 @@ function patchGrillpia(trips){
 
 function normalize(o){
   o.v = 2;
+  o.deletedIds = delMapPrune(asDelMap(o.deletedIds));   /* 지운 항목 흔적은 30일·200건까지만 */
   normalizeExchanges(o);
   normalizeSpends(o);
   o.trips.forEach(function(t){
@@ -1703,6 +1704,11 @@ function normalize(o){
 
 function persist(){
   var ok = true;
+  /* 이 기기에서 고친 시각을 여행에 남겨, 병합할 때 한 줄 값(제목·메모 등)의 최신 쪽을 가릴 수 있게 해요 */
+  if (!suppressTouch && db && Array.isArray(db.trips)){
+    var _t = cur();
+    if (_t) _t.upd = Date.now();
+  }
   try { localStorage.setItem(DATA_KEY, JSON.stringify(db)); } catch(e){ ok = false; }
   scheduleCloudSave();
   return ok;
@@ -2986,6 +2992,7 @@ function deleteTrip(id){
   appConfirm('"' + t.title + '" 여행을 삭제할까요?\n일정·상세 내역·체크리스트가 모두 사라져요.', '삭제', true).then(function(ok){
     if (!ok) return;
     db.trips = db.trips.filter(function(x){ return x.id !== id; });
+    markDeleted(id);
     if (db.currentId === id) db.currentId = db.trips[0].id;
     ui.day = 0; ui.openBookId = null;
     persist(); render(); closeSheet();
@@ -3555,6 +3562,7 @@ function deleteItem(id){
   appConfirm('"' + it.title + '" 일정을 삭제할까요?', '삭제', true).then(function(ok){
     if (!ok) return;
     trip.itinerary[date] = arr.filter(function(x){ return x.id !== id; });
+    markDeleted(id);
     persist(); render(); closeSheet();
     toast('일정을 삭제했어요');
   });
@@ -4272,6 +4280,7 @@ function deleteBooking(id){
   appConfirm('"' + b.title + '" 내역을 삭제할까요?', '삭제', true).then(function(ok){
     if (!ok) return;
     trip.bookings = trip.bookings.filter(function(x){ return x.id !== id; });
+    markDeleted(id);
     if (ui.openBookId === id) ui.openBookId = null;
     persist(); render(); closeSheet();
     toast('내역을 삭제했어요');
@@ -4428,6 +4437,7 @@ function deleteJpyExchange(id){
   appConfirm('환전 내역 ' + fxAmtTxt(x.cur, fxAmtOf(x)) + '을(를) 지울까요?', '삭제', true).then(function(ok){
     if (!ok) return;
     db.jpyExchanges = fxAll().filter(function(v){ return v.id !== id; });
+    markDeleted(id);
     var t = cur();
     if (t) refreshWalletPrices(t);
     persist(); render(); closeSheet();
@@ -4544,6 +4554,7 @@ function deleteFxSpend(id){
   appConfirm('사용 기록 ' + fxAmtTxt(x.cur, -numDec(x.amt)) + '을(를) 지울까요?', '삭제', true).then(function(ok){
     if (!ok) return;
     db.fxSpends = fxSpendsAll().filter(function(v){ return v.id !== id; });
+    markDeleted(id);
     persist(); render(); closeSheet();
     toast('사용 기록을 지웠어요');
   });
@@ -4695,6 +4706,7 @@ function deleteCheckItem(gid, cid){
   appConfirm('"' + (it ? it.text : '이 항목') + '"을(를) 삭제할까요?', '삭제', true).then(function(ok){
     if (!ok) return;
     g.items = g.items.filter(function(x){ return x.id !== cid; });
+    markDeleted(cid);
     persist(); render(); closeSheet();
     toast('삭제했어요');
   });
@@ -4735,6 +4747,7 @@ function deleteGroup(gid){
   appConfirm('"' + g.name + '" 그룹과 그 안의 항목을 모두 삭제할까요?', '삭제', true).then(function(ok){
     if (!ok) return;
     trip.checkGroups = trip.checkGroups.filter(function(x){ return x.id !== gid; });
+    markDeleted(gid);
     persist(); render(); closeSheet();
     toast('그룹을 삭제했어요');
   });
@@ -4779,13 +4792,225 @@ function deleteMemo(id){
   appConfirm('"' + m.title + '" 메모를 삭제할까요?', '삭제', true).then(function(ok){
     if (!ok) return;
     trip.memos = trip.memos.filter(function(x){ return x.id !== id; });
+    markDeleted(id);
     persist(); render(); closeSheet();
     toast('메모를 삭제했어요');
   });
 }
 
 /* ================= 클라우드 동기화 ================= */
-function cloudPayload(){ return { v:3, currentId: db.currentId, trips: db.trips, exchanges: fxAll(), spends: fxSpendsAll() }; }
+/* 여러 기기가 같은 아이디를 쓸 때, 한 기기의 저장이 다른 기기의 항목을 통째로 덮어쓰지 않도록
+   저장 직전에 클라우드 최신본을 받아 ‘항목별’로 합친 뒤 저장합니다.
+   - 합치는 단위: trips(id) 안의 itinerary[date](id)·bookings(id)·checkGroups(id)+items(id)·memos(id),
+     전역 jpyExchanges(id 또는 금액·원화·메모)·fxSpends(id)
+   - 어느 한쪽에만 있는 항목도 남깁니다(씨앗 6건 + 기기에서 추가한 7번째 내역처럼).
+   - 사용자가 삭제 버튼으로 지운 항목은 deletedIds 흔적(최근 30일·최대 200건)을 남겨
+     다른 기기의 옛 목록이 되살리지 못하게 합니다. */
+
+var DEL_KEEP_MS = 30 * 24 * 60 * 60 * 1000;   /* 삭제 흔적 보관 기간 */
+var DEL_KEEP_MAX = 200;                        /* 삭제 흔적 최대 건수 */
+var suppressTouch = false;                     /* 병합·불러오기 중에는 수정 시각을 건드리지 않아요 */
+
+function asDelMap(v){
+  var out = {};
+  if (!v) return out;
+  if (Array.isArray(v)){
+    v.forEach(function(k){ if (k != null && k !== '') out[String(k)] = Date.now(); });
+    return out;
+  }
+  if (typeof v === 'object'){
+    Object.keys(v).forEach(function(k){ if (k) out[k] = Number(v[k]) || Date.now(); });
+  }
+  return out;
+}
+function delMapPrune(map){
+  var out = {}, keys = [];
+  var now = Date.now();
+  Object.keys(map || {}).forEach(function(k){
+    if (!k) return;
+    var ts = Number(map[k]) || 0;
+    if (ts && now - ts > DEL_KEEP_MS) return;
+    out[k] = ts || now;
+    keys.push(k);
+  });
+  keys.sort(function(a, b){ return (out[b] || 0) - (out[a] || 0); });
+  if (keys.length > DEL_KEEP_MAX) keys.slice(DEL_KEEP_MAX).forEach(function(k){ delete out[k]; });
+  return out;
+}
+function mergeDelMaps(a, b){
+  var out = asDelMap(a), extra = asDelMap(b);
+  Object.keys(extra).forEach(function(k){ if (!out[k] || extra[k] > out[k]) out[k] = extra[k]; });
+  return delMapPrune(out);
+}
+/* 사용자가 실제로 지운 항목을 기록합니다(다른 기기가 되살리지 못하게) */
+function markDeleted(id){
+  if (id == null || id === '' || !db) return;
+  var map = asDelMap(db.deletedIds);
+  map[String(id)] = Date.now();
+  db.deletedIds = delMapPrune(map);
+}
+
+/* 아이디가 같은 항목은 하나만, 아이디가 없는 항목은 내용이 같을 때만 하나로 봐요 */
+function itemSig(x){
+  try { return JSON.stringify(x); } catch(e){ return ''; }
+}
+function mergeItemArray(base, extra, del){
+  var out = [], ids = {}, sigs = {};
+  function push(x){
+    if (!x || typeof x !== 'object') return;
+    var id = (x.id == null) ? '' : String(x.id);
+    if (id && del && del[id]) return;
+    if (id){
+      if (ids[id]) return;
+      ids[id] = 1;
+    } else {
+      var sg = itemSig(x);
+      if (sg){ if (sigs[sg]) return; sigs[sg] = 1; }
+    }
+    out.push(x);
+  }
+  (Array.isArray(base) ? base : []).forEach(push);
+  (Array.isArray(extra) ? extra : []).forEach(push);
+  return out;
+}
+
+/* 여행 두 개를 항목별로 합칩니다. 제목·메모 같은 한 줄 값은 더 최근에 고친 쪽(upd)을 따라요. */
+function mergeTrip(a, b, del){
+  a = a || {}; b = b || {};
+  var newer = ((Number(b.upd)) || 0) > ((Number(a.upd)) || 0) ? b : a;
+  var older = (newer === a) ? b : a;
+  var out = {};
+  Object.keys(newer).forEach(function(k){ out[k] = newer[k]; });
+  Object.keys(older).forEach(function(k){ if (out[k] == null) out[k] = older[k]; });
+  ['title','subtitle','start','end','memo','cover'].forEach(function(k){
+    if ((out[k] == null || out[k] === '') && older[k] != null && older[k] !== '') out[k] = older[k];
+  });
+  /* 날짜별 머리글 */
+  out.heads = {};
+  [older, newer].forEach(function(t){
+    var h = (t && t.heads && typeof t.heads === 'object' && !Array.isArray(t.heads)) ? t.heads : {};
+    Object.keys(h).forEach(function(k){ out.heads[k] = h[k]; });
+  });
+  /* 일정: 날짜마다 항목 아이디로 합쳐요 */
+  var dates = {};
+  [newer, older].forEach(function(t){
+    Object.keys((t && t.itinerary) || {}).forEach(function(d){ dates[d] = 1; });
+  });
+  out.itinerary = {};
+  Object.keys(dates).forEach(function(d){
+    out.itinerary[d] = mergeItemArray((newer.itinerary || {})[d], (older.itinerary || {})[d], del);
+  });
+  out.bookings = mergeItemArray(newer.bookings, older.bookings, del);
+  out.memos = mergeItemArray(newer.memos, older.memos, del);
+  out.costs = [];
+  /* 체크리스트: 그룹 아이디로 합치고, 같은 그룹 안의 항목은 항목 아이디로 합쳐요 */
+  var groups = [], gseen = {};
+  function addGroup(g){
+    if (!g || typeof g !== 'object') return;
+    var gid = (g.id == null) ? '' : String(g.id);
+    if (gid && del && del[gid]) return;
+    if (gid && gseen[gid]){
+      gseen[gid].items = mergeItemArray(gseen[gid].items, g.items, del);
+      return;
+    }
+    var copy = {};
+    Object.keys(g).forEach(function(k){ copy[k] = g[k]; });
+    copy.items = mergeItemArray(g.items, [], del);
+    if (gid) gseen[gid] = copy;
+    groups.push(copy);
+  }
+  (Array.isArray(newer.checkGroups) ? newer.checkGroups : []).forEach(addGroup);
+  (Array.isArray(older.checkGroups) ? older.checkGroups : []).forEach(addGroup);
+  out.checkGroups = groups;
+  out.jpyExchanges = [];              /* 환전 기록은 전역 목록으로 모여요 */
+  out.upd = Math.max(Number(a.upd) || 0, Number(b.upd) || 0);
+  return out;
+}
+
+/* 한쪽에만 있는 여행도 그대로 살려서 복사해요(삭제 흔적에 있는 항목은 빼고) */
+function cloneTripForMerge(t, del){
+  var copy = {};
+  Object.keys(t || {}).forEach(function(k){ copy[k] = t[k]; });
+  copy.itinerary = {};
+  Object.keys((t && t.itinerary) || {}).forEach(function(d){
+    copy.itinerary[d] = mergeItemArray(t.itinerary[d], [], del);
+  });
+  copy.bookings = mergeItemArray(t.bookings, [], del);
+  copy.memos = mergeItemArray(t.memos, [], del);
+  copy.checkGroups = (Array.isArray(t.checkGroups) ? t.checkGroups : [])
+    .filter(function(g){ return g && !(g.id && del[String(g.id)]); })
+    .map(function(g){
+      var c = {};
+      Object.keys(g).forEach(function(k){ c[k] = g[k]; });
+      c.items = mergeItemArray(g.items, [], del);
+      return c;
+    });
+  copy.jpyExchanges = [];
+  return copy;
+}
+
+function countStateItems(o){
+  var n = 0;
+  (Array.isArray(o && o.trips) ? o.trips : []).forEach(function(t){
+    if (!t) return;
+    Object.keys(t.itinerary || {}).forEach(function(d){ n += ((t.itinerary[d] || []).length); });
+    n += (t.bookings || []).length + (t.memos || []).length + (t.checkGroups || []).length;
+    (t.checkGroups || []).forEach(function(g){ n += ((g.items || []).length); });
+  });
+  n += (Array.isArray(o && o.jpyExchanges) ? o.jpyExchanges.length : 0);
+  n += (Array.isArray(o && o.fxSpends) ? o.fxSpends.length : 0);
+  return n;
+}
+
+/* 이 기기(db)와 클라우드(remote)를 항목별로 합친 새 상태를 만들어요 */
+function mergeCloudState(remote){
+  remote = remote || {};
+  var local = db || { trips: [] };
+  var del = mergeDelMaps(local.deletedIds, remote.deletedIds);
+  var lTrips = Array.isArray(local.trips) ? local.trips : [];
+  var rTrips = Array.isArray(remote.trips) ? remote.trips : [];
+  var rById = {}, seen = {}, outTrips = [];
+  rTrips.forEach(function(t){ if (t && t.id != null) rById[String(t.id)] = t; });
+  lTrips.forEach(function(t){
+    if (!t) return;
+    var tid = (t.id == null) ? '' : String(t.id);
+    if (tid && del[tid]) return;                     /* 지운 여행은 되살리지 않아요 */
+    if (tid) seen[tid] = 1;
+    var r = tid ? rById[tid] : null;
+    outTrips.push(r ? mergeTrip(t, r, del) : t);
+  });
+  rTrips.forEach(function(t){
+    if (!t || t.id == null) return;
+    var tid = String(t.id);
+    if (seen[tid] || del[tid]) return;
+    seen[tid] = 1;
+    outTrips.push(cloneTripForMerge(t, del));        /* 다른 기기에서 새로 만든 여행 */
+  });
+
+  /* 환전: 전역 목록 + 옛 저장본의 여행 안 목록을 모두 모아 합쳐요 */
+  var rEx = Array.isArray(remote.exchanges) ? remote.exchanges : (Array.isArray(remote.jpyExchanges) ? remote.jpyExchanges : []);
+  var emb = [];
+  rTrips.forEach(function(t){ if (t && Array.isArray(t.jpyExchanges)) emb = emb.concat(t.jpyExchanges); });
+  var lEx = Array.isArray(local.jpyExchanges) ? local.jpyExchanges : [];
+  var ex = mergeExchanges(rEx.concat(emb), lEx).filter(function(x){ return !(x && x.id && del[String(x.id)]); });
+
+  /* 사용 기록: 클라우드에 없던 옛 저장본이면 이 기기 목록을 지켜요 */
+  var hasRSp = Array.isArray(remote.spends) || Array.isArray(remote.fxSpends);
+  var rSp = Array.isArray(remote.spends) ? remote.spends : (Array.isArray(remote.fxSpends) ? remote.fxSpends : []);
+  var lSp = Array.isArray(local.fxSpends) ? local.fxSpends : [];
+  var sp = hasRSp ? mergeItemArray(rSp, lSp, del) : lSp;
+
+  var curId = local.currentId;
+  if (!curId || !outTrips.some(function(t){ return t.id === curId; })){
+    curId = (remote.currentId && outTrips.some(function(t){ return t.id === remote.currentId; })) ? remote.currentId : (outTrips[0] && outTrips[0].id);
+  }
+  return { v:4, currentId: curId, trips: outTrips, jpyExchanges: ex, fxSpends: sp, deletedIds: del };
+}
+
+function cloudPayload(){
+  if (db && db.deletedIds) db.deletedIds = delMapPrune(asDelMap(db.deletedIds));
+  return { v:4, currentId: db.currentId, trips: db.trips, exchanges: fxAll(), spends: fxSpendsAll(), deletedIds: (db && db.deletedIds) || {} };
+}
 
 async function sha256Hex(str){
   var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
@@ -4802,20 +5027,57 @@ async function sbRpc(fn, body){
   return await res.json();
 }
 
+/* 저장 직전에 클라우드 최신본을 받아 항목별로 합친 뒤 저장해요.
+   - 읽기에 실패하면(오프라인 등) 클라우드를 덮어쓰지 않고 잠시 뒤 다시 시도해요.
+   - 자동 저장은 조용히, 실패해도 토스트로 방해하지 않아요. */
+var cloudBusy = false;
+var cloudDirty = false;
+var cloudRetryTimer = null;
+var cloudFail = 0;
+
 function scheduleCloudSave(){
   if (!cloudCred) return;
+  cloudDirty = true;
   clearTimeout(cloudTimer);
-  cloudTimer = setTimeout(async function(){
-    try {
-      await sbRpc('vault_save', {
-        p_user: 'trip:' + cloudCred.user,
-        p_pin_hash: cloudCred.pinHash,
-        p_data: cloudPayload()
-      });
-    } catch (err){
-      console.error('cloud save error', err);
+  cloudTimer = setTimeout(function(){ cloudFlush(); }, 600);
+}
+
+async function cloudFlush(){
+  if (!cloudCred || cloudBusy || !cloudDirty) return;
+  cloudBusy = true;
+  cloudDirty = false;
+  var ok = false;
+  try {
+    var res = await sbRpc('vault_sync_login', {
+      p_user: 'trip:' + cloudCred.user,
+      p_pin_hash: cloudCred.pinHash,
+      p_init_data: cloudPayload()
+    });
+    if (!res || !res.ok) throw new Error('cloud read failed');
+    if (res.data && Array.isArray(res.data.trips) && res.data.trips.length){
+      applyPayload(res.data, { silent: true, noSave: true });
     }
-  }, 500);
+    await sbRpc('vault_save', {
+      p_user: 'trip:' + cloudCred.user,
+      p_pin_hash: cloudCred.pinHash,
+      p_data: cloudPayload()
+    });
+    ok = true;
+  } catch (err){
+    cloudDirty = true;
+    console.error('cloud save error', err);
+    /* 한 번에 몰아 재시도하지 않고 점점 간격을 늘려요(오프라인일 때 조용히 기다림) */
+    cloudFail = Math.min(cloudFail + 1, 4);
+    var waits = [8000, 20000, 60000, 180000];
+    clearTimeout(cloudRetryTimer);
+    cloudRetryTimer = setTimeout(function(){ cloudFlush(); }, waits[cloudFail - 1] || 180000);
+  } finally {
+    cloudBusy = false;
+  }
+  if (ok){
+    cloudFail = 0;
+    if (cloudDirty) scheduleCloudSave();
+  }
 }
 
 /* 두 환전 목록을 잃지 않게 합칩니다 (primary 순서 먼저, 같은 기록은 하나만) */
@@ -4835,29 +5097,23 @@ function mergeExchanges(primary, extra){
   return out;
 }
 
-function applyPayload(data){
+/* 클라우드 상태를 이 기기로 합쳐 옵니다(항목별 병합 — 이 기기에만 있는 항목도 남겨요) */
+function applyPayload(data, opts){
+  opts = opts || {};
   if (!data || !Array.isArray(data.trips) || !data.trips.length) return false;
-  /* 환전 내역은 어느 기기에서도 잃지 않게 합쳐요.
-     - 클라우드에 환전 내역이 아예 없으면(예전 저장본) 이 기기 기록을 그대로 지켜요.
-     - 이 기기에서 전부 지운 상태라면 클라우드를 따라요.
-     - 둘 다 있으면 아이디 또는 금액·원화·메모가 같은 것만 빼고 합쳐서, 빈 목록·옛 목록이 덮어쓰지 못하게 해요. */
-  var cloudEx = Array.isArray(data.exchanges) ? data.exchanges : (Array.isArray(data.jpyExchanges) ? data.jpyExchanges : []);
-  var tripHasEx = data.trips.some(function(t){ return t && Array.isArray(t.jpyExchanges) && t.jpyExchanges.length; });
-  var localEx = (db && Array.isArray(db.jpyExchanges)) ? db.jpyExchanges : [];
-  var ex;
-  if (!cloudEx.length && !tripHasEx) ex = localEx;
-  else if (!localEx.length) ex = cloudEx;
-  else ex = mergeExchanges(cloudEx, localEx);
-  /* 구버전 클라우드 저장본에는 사용 기록(spends)이 없어요. 그때는 이 기기의 기록을 지킵니다. */
-  var hasSp = Array.isArray(data.spends) || Array.isArray(data.fxSpends);
-  var sp = Array.isArray(data.spends) ? data.spends : (Array.isArray(data.fxSpends) ? data.fxSpends : []);
-  if (!hasSp && db && Array.isArray(db.fxSpends)) sp = db.fxSpends;
-  db = normalize({ v:3, currentId: data.currentId, trips: data.trips, jpyExchanges: ex, fxSpends: sp });
+  var before = countStateItems(db || {});
+  var merged = mergeCloudState(data);
+  var after = countStateItems(merged);
+  suppressTouch = true;
+  try { db = normalize(merged); } finally { suppressTouch = false; }
   var cleanedFiles = cleanupExpiredTripFiles();   /* 클라우드에서 불러온 뒤에도 종료 30일 지난 첨부는 정리 */
-  ui.day = 0; ui.openBookId = null;
+  if (!opts.silent){ ui.day = 0; ui.openBookId = null; }
   try { localStorage.setItem(DATA_KEY, JSON.stringify(db)); } catch(e){}
-  render();
-  if (cleanedFiles > 0 || grillFixed){ scheduleCloudSave(); if (cleanedFiles > 0) toast(fileCleanMsg(cleanedFiles)); }
+  if (!opts.silent || after !== before || cleanedFiles > 0) render();
+  if (cleanedFiles > 0 || grillFixed){
+    if (!opts.noSave) scheduleCloudSave();
+    if (cleanedFiles > 0) toast(fileCleanMsg(cleanedFiles));
+  }
   return true;
 }
 
@@ -4866,7 +5122,8 @@ function openSyncModal(){
   var html = sheetHead('☁️ 클라우드 동기화');
   if (logged){
     html += '<p class="note" style="margin:2px 0 0">아이디 <b>' + esc(cloudCred.user) + '</b>(으)로 연결되어 있어요.<br>' +
-      '여행을 고치면 자동으로 클라우드에 저장돼요. 다른 기기에서 같은 아이디로 연결하면 그대로 이어서 볼 수 있어요.</p>' +
+      '여행을 고치면 자동으로 클라우드에 저장돼요. 다른 기기에서 같은 아이디로 연결하면 그대로 이어서 볼 수 있어요.<br>' +
+      '저장할 때마다 다른 기기의 최신 내용과 <b>항목별로 합쳐서</b> 저장해요.</p>' +
       '<div class="sync-acts">' +
         '<button class="btn big" data-act="sync-pull">☁️ 불러오기</button>' +
         '<button class="btn big primary" data-act="sync-push">지금 저장</button>' +
@@ -4882,7 +5139,7 @@ function openSyncModal(){
         '<div class="err" id="sb_err"></div>' +
         '<button type="submit" class="btn big primary" id="sbBtn" style="width:100%">연결하고 동기화하기</button>' +
       '</form>' +
-      '<p class="note">처음 연결하면 이 기기의 여행이 클라우드에 올라가요. 이미 있는 아이디로 연결하면 클라우드의 여행을 불러와요.</p>';
+      '<p class="note">처음 연결하면 이 기기의 여행이 클라우드에 올라가요. 이미 있는 아이디로 연결하면 클라우드의 여행과 이 기기의 여행을 합쳐요.</p>';
   }
   setSheet(html);
 }
@@ -4913,8 +5170,9 @@ async function doCloudLogin(){
     if (res.created){
       toast('☁️ 새 클라우드 계정에 저장했어요');
     } else if (res.data && Array.isArray(res.data.trips) && res.data.trips.length){
-      applyPayload(res.data);
-      toast('☁️ 클라우드의 여행을 불러왔어요');
+      applyPayload(res.data, { silent: true });
+      scheduleCloudSave();
+      toast('☁️ 클라우드의 여행과 합쳤어요');
     } else {
       scheduleCloudSave();
       toast('☁️ 내 여행을 클라우드에 올렸어요');
@@ -4927,7 +5185,8 @@ async function doCloudLogin(){
   }
 }
 
-async function pullCloud(){
+async function pullCloud(opts){
+  opts = opts || {};
   if (!cloudCred) return;
   try {
     var res = await sbRpc('vault_sync_login', {
@@ -4936,28 +5195,44 @@ async function pullCloud(){
       p_init_data: cloudPayload()
     });
     if (res && res.ok && res.data && Array.isArray(res.data.trips) && res.data.trips.length){
-      applyPayload(res.data);
-      closeSheet();
-      toast('☁️ 클라우드에서 최신 상태를 불러왔어요');
-    } else {
+      applyPayload(res.data, { silent: !!opts.silent });
+      if (!opts.silent){
+        closeSheet();
+        toast('☁️ 클라우드의 최신 내용과 합쳤어요');
+      }
+    } else if (!opts.silent){
       toast('불러올 클라우드 데이터가 없어요');
     }
   } catch (e){
-    toast('불러오기에 실패했어요');
+    if (!opts.silent) toast('불러오기에 실패했어요');
   }
 }
 
 async function pushCloud(){
   if (!cloudCred) return;
+  if (cloudBusy){ scheduleCloudSave(); return; }
+  cloudBusy = true;
   try {
+    var res = await sbRpc('vault_sync_login', {
+      p_user: 'trip:' + cloudCred.user,
+      p_pin_hash: cloudCred.pinHash,
+      p_init_data: cloudPayload()
+    });
+    if (res && res.ok && res.data && Array.isArray(res.data.trips) && res.data.trips.length){
+      applyPayload(res.data, { silent: true, noSave: true });
+    }
     await sbRpc('vault_save', {
       p_user: 'trip:' + cloudCred.user,
       p_pin_hash: cloudCred.pinHash,
       p_data: cloudPayload()
     });
+    cloudDirty = false;
     toast('☁️ 클라우드에 저장했어요');
   } catch (e){
     toast('저장에 실패했어요');
+  } finally {
+    cloudBusy = false;
+    if (cloudDirty) scheduleCloudSave();
   }
 }
 
@@ -5262,6 +5537,9 @@ function init(){
   if (restoredFx > 0) toast('잃어버린 환전 기록 ' + restoredFx + '건을 되살렸어요');
   syncHashTab();
   updateSyncBadge();
+  /* 앱을 열면 클라우드 최신 내용을 조용히 한 번 받아 이 기기 데이터와 항목별로 합쳐요.
+     오프라인이거나 실패해도 이 기기 데이터는 그대로 두고 토스트로 방해하지 않아요. */
+  if (cloudCred) setTimeout(function(){ pullCloud({ silent: true }); }, 80);
 }
 
 window.__tripBoot = init;          /* 잠금 스크립트가 복호화를 마치면 이 함수를 불러요 */
